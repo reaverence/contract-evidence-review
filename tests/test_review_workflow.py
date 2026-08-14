@@ -1,0 +1,121 @@
+from datetime import date, datetime, timezone
+import hashlib
+import sqlite3
+
+import pytest
+
+from legal_gateway.llm import FakeModelClient
+from legal_gateway.models import (
+    Obligation,
+    Passage,
+    ReviewRequest,
+    SourceDocument,
+    SourceKind,
+)
+from legal_gateway.search import search_passages
+from legal_gateway.service import ReviewService
+from legal_gateway.sources import SourceStore
+
+
+def _hash(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _source(source_id: str, kind: SourceKind, title: str) -> SourceDocument:
+    return SourceDocument(
+        source_id=source_id,
+        title=title,
+        authority="Synthetic authority",
+        jurisdiction="SG",
+        source_kind=kind,
+        version_label="v1",
+        effective_from=date(2026, 1, 1),
+        retrieved_at=datetime(2026, 8, 14, tzinfo=timezone.utc),
+        content_hash=_hash(source_id),
+        usage_note="Synthetic fixture for automated tests.",
+    )
+
+
+def _passage(passage_id: str, source_id: str, locator: str, text: str) -> Passage:
+    return Passage(
+        passage_id=passage_id,
+        source_id=source_id,
+        heading="Synthetic section",
+        locator=locator,
+        text=text,
+        text_hash=_hash(text),
+    )
+
+
+@pytest.fixture
+def store() -> SourceStore:
+    source_store = SourceStore(sqlite3.connect(":memory:"))
+    contract = _source("contract-1", SourceKind.SYNTHETIC_CONTRACT, "Synthetic vendor contract")
+    contract_passage = _passage(
+        "contract-1-p1",
+        contract.source_id,
+        "8.2",
+        "The vendor must report security incidents to the customer.",
+    )
+    authority = _source("authority-1", SourceKind.LEGISLATION, "Synthetic authority requirement")
+    authority_passage = _passage(
+        "authority-1-p1",
+        authority.source_id,
+        "4",
+        "A vendor must report security incidents to the responsible organization.",
+    )
+    source_store.add_source(contract, [contract_passage])
+    source_store.add_source(authority, [authority_passage])
+    return source_store
+
+
+def test_search_applies_jurisdiction_and_date_filters(store: SourceStore) -> None:
+    results = search_passages(
+        store,
+        "report security incidents",
+        jurisdiction="SG",
+        as_of=date(2026, 8, 14),
+        source_kinds=(SourceKind.LEGISLATION,),
+    )
+
+    assert [passage.passage_id for passage in results] == ["authority-1-p1"]
+
+
+def test_review_uses_two_model_operations_and_returns_citations(store: SourceStore) -> None:
+    obligation = Obligation(
+        obligation_id="obligation-1",
+        subject="vendor",
+        action="report",
+        object="security incidents",
+        source_passage_ids=["contract-1-p1"],
+    )
+    model = FakeModelClient([obligation])
+    service = ReviewService(store, model)
+
+    result = service.review(
+        ReviewRequest(
+            document_id="contract-1",
+            requirement_text="report security incidents",
+            jurisdiction="SG",
+            as_of=date(2026, 8, 14),
+        )
+    )
+
+    assert model.extraction_calls == 1
+    assert model.explanation_calls == 1
+    assert result.not_legal_advice is True
+    assert result.findings[0].authority_passage_ids == ["authority-1-p1"]
+
+
+def test_review_rejects_wrong_jurisdiction(store: SourceStore) -> None:
+    model = FakeModelClient([])
+
+    with pytest.raises(ValueError, match="jurisdiction"):
+        ReviewService(store, model).review(
+            ReviewRequest(
+                document_id="contract-1",
+                requirement_text="report security incidents",
+                jurisdiction="PH",
+                as_of=date(2026, 8, 14),
+            )
+        )

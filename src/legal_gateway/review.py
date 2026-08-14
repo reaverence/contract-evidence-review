@@ -1,0 +1,88 @@
+"""Evidence-bounded obligation extraction, comparison, and explanation."""
+
+from datetime import datetime, timezone
+import re
+
+from .llm import ModelClient
+from .models import (
+    Finding,
+    FindingStatus,
+    Obligation,
+    Passage,
+    ReviewRequest,
+    ReviewResult,
+    SourceKind,
+)
+from .search import search_passages
+from .sources import SourceStore
+
+
+def _normalise_words(value: str) -> set[str]:
+    """Return meaningful lowercase words for a conservative deterministic comparison."""
+    return set(re.findall(r"[a-z0-9]{3,}", value.lower()))
+
+
+def _compare_obligation(obligation: Obligation, authority_passages: list[Passage]) -> Finding:
+    """Compare obligation wording with retrieved evidence without making a legal conclusion."""
+    obligation_terms = _normalise_words(f"{obligation.action} {obligation.object}")
+    matching_passages = [
+        passage
+        for passage in authority_passages
+        if obligation_terms & _normalise_words(passage.text)
+    ]
+    if not matching_passages:
+        return Finding(
+            obligation_id=obligation.obligation_id,
+            status=FindingStatus.INCOMPLETE,
+            reason="No retrieved authority passage contains a matching obligation term.",
+        )
+
+    return Finding(
+        obligation_id=obligation.obligation_id,
+        status=FindingStatus.SUPPORTED,
+        authority_passage_ids=[passage.passage_id for passage in matching_passages],
+        reason="Retrieved authority evidence contains matching obligation terms; human review remains required.",
+    )
+
+
+def review_document(
+    store: SourceStore,
+    request: ReviewRequest,
+    model: ModelClient,
+) -> ReviewResult:
+    """Run the two-call review workflow with deterministic evidence checks."""
+    contract_passages = store.get_passages(request.document_id)
+    if not contract_passages:
+        raise ValueError("document_id is not an allow-listed source")
+    if not store.source_is_allowed(request.document_id, request.jurisdiction, request.as_of):
+        raise ValueError("document is outside the requested jurisdiction or effective date")
+
+    authority_passages = search_passages(
+        store,
+        query=request.requirement_text,
+        jurisdiction=request.jurisdiction,
+        as_of=request.as_of,
+        source_kinds=(SourceKind.LEGISLATION, SourceKind.GUIDANCE),
+    )
+    obligations = model.extract_obligations(contract_passages)
+    contract_ids = {passage.passage_id for passage in contract_passages}
+    if any(
+        passage_id not in contract_ids
+        for obligation in obligations
+        for passage_id in obligation.source_passage_ids
+    ):
+        raise ValueError("extraction returned a citation outside the contract")
+
+    findings = [_compare_obligation(obligation, authority_passages) for obligation in obligations]
+    explanation = model.explain_review(obligations, findings, authority_passages)
+    if not explanation.strip():
+        raise ValueError("explanation call returned empty output")
+
+    return ReviewResult(
+        request=request,
+        obligations=obligations,
+        findings=findings,
+        authority_passages=authority_passages,
+        explanation=explanation,
+        generated_at=datetime.now(timezone.utc),
+    )

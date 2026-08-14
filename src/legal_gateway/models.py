@@ -1,0 +1,103 @@
+"""Typed data contracts for the legal review workflow."""
+
+from datetime import date, datetime
+from enum import StrEnum
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class SourceKind(StrEnum):
+    """Kinds of sources allowed in the first workflow."""
+
+    LEGISLATION = "legislation"
+    GUIDANCE = "guidance"
+    SYNTHETIC_CONTRACT = "synthetic_contract"
+    SYNTHETIC_POLICY = "synthetic_policy"
+
+
+class SourceDocument(BaseModel):
+    """A versioned source record with provenance metadata."""
+
+    model_config = ConfigDict(frozen=True)
+
+    source_id: str = Field(min_length=1)
+    title: str = Field(min_length=1)
+    authority: str = Field(min_length=1)
+    jurisdiction: str = Field(min_length=2, max_length=2)
+    source_url: str | None = None
+    source_kind: SourceKind
+    version_label: str = Field(min_length=1)
+    effective_from: date
+    effective_to: date | None = None
+    retrieved_at: datetime
+    content_hash: str = Field(min_length=1)
+    usage_note: str = Field(min_length=1)
+
+
+class Passage(BaseModel):
+    """A citeable passage belonging to one versioned source."""
+
+    model_config = ConfigDict(frozen=True)
+
+    passage_id: str = Field(min_length=1)
+    source_id: str = Field(min_length=1)
+    heading: str = Field(min_length=1)
+    locator: str = Field(min_length=1)
+    text: str = Field(min_length=1)
+    text_hash: str = Field(min_length=1)
+
+
+class Obligation(BaseModel):
+    """A candidate obligation extracted from a contract passage."""
+
+    model_config = ConfigDict(frozen=True)
+
+    obligation_id: str = Field(min_length=1)
+    subject: str = Field(min_length=1)
+    action: str = Field(min_length=1)
+    object: str = Field(min_length=1)
+    condition: str | None = None
+    deadline: str | None = None
+    source_passage_ids: list[str] = Field(min_length=1)
+
+
+class FindingStatus(StrEnum):
+    """Conservative statuses for evidence comparison."""
+
+    SUPPORTED = "supported"
+    INCOMPLETE = "incomplete"
+    AMBIGUOUS = "ambiguous"
+    CONFLICTING = "conflicting"
+    HUMAN_REVIEW_REQUIRED = "human_review_required"
+
+
+class Finding(BaseModel):
+    """A deterministic comparison between an obligation and authority evidence."""
+
+    model_config = ConfigDict(frozen=True)
+
+    obligation_id: str = Field(min_length=1)
+    status: FindingStatus
+    authority_passage_ids: list[str] = Field(default_factory=list)
+    reason: str = Field(min_length=1)
+
+
+class ReviewRequest(BaseModel):
+    """Input for the first document-versus-requirement workflow."""
+
+    document_id: str = Field(min_length=1)
+    requirement_text: str = Field(min_length=1)
+    jurisdiction: str = Field(min_length=2, max_length=2)
+    as_of: date
+
+
+class ReviewResult(BaseModel):
+    """The user-facing, evidence-linked review result."""
+
+    request: ReviewRequest
+    obligations: list[Obligation]
+    findings: list[Finding]
+    authority_passages: list[Passage]
+    explanation: str = Field(min_length=1)
+    not_legal_advice: bool = True
+    generated_at: datetime

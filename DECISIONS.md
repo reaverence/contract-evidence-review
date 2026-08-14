@@ -1,0 +1,157 @@
+# Project Decisions
+
+This is the dated record of why the project is shaped this way. When a better pattern is
+proven, add a new entry instead of silently rewriting the old decision.
+
+## 2026-08-14 - Use explicit modules and earned dependencies
+
+### Decision
+
+Start with one Python process and a small set of focused modules:
+
+```text
+models -> sources/search -> llm/review -> service -> API or MCP
+```
+
+Use SQLite FTS5 for the first retrieval baseline. Keep semantic retrieval, Docker, MLflow,
+additional model providers, queues, and managed databases behind explicit evaluation or
+operational triggers.
+
+Use `uv`, `pyproject.toml`, and `uv.lock` for the project environment, with Pydantic, FastAPI,
+the official MCP SDK, pytest, Ruff, and early dependency/secret checks.
+
+### Why
+
+The project must be easy to read and defend while still demonstrating professional habits:
+typed boundaries, reproducible dependencies, tests, security checks, an HTTP boundary, and a
+real MCP tool. SQLite is sufficient to prove provenance, filtering, citations, and refusal
+behavior before semantic retrieval adds another failure surface.
+
+### Alternatives rejected
+
+- creating one file for every conceptual stage before the code exists;
+- installing multiple model and vector-store clients speculatively;
+- starting with a generic agent framework or microservice layout;
+- using a live model as the only test dependency;
+- making Chroma mandatory before an exact-search baseline exists.
+
+### Review trigger
+
+Reconsider this decision only when a test, evaluation result, security boundary, deployment
+requirement, or repeated maintenance problem shows that the simpler design is insufficient.
+
+## 2026-08-14 - Add a static comprehension-map pilot
+
+### Decision
+
+Add `tools/code_map.py` as a small standard-library-only tool. It parses Python source with
+`ast` and reports modules, imports, classes, functions, annotations, docstrings, tags, and
+syntactically detected calls.
+
+### Why
+
+AI-generated code can be locally plausible but difficult to understand as a system. A generated
+inventory gives Ren a quick map of the code before reading each function in detail and creates a
+repeatable teaching aid.
+
+### Challenge result and limits
+
+The idea passes only as an explanation aid. It does not prove correctness, understand legal
+meaning, provide a complete runtime call graph, or replace tests and human review. It must not
+become an AI judge, an application dependency, or a mandatory quality score.
+
+### Review trigger
+
+Keep it project-local until it helps on real source code. Promote it to a shared Workshop tool
+only after a measured benefit and a clear handling strategy for stale or incomplete reports.
+
+## 2026-08-14 - Keep Philippine legal material jurisdiction-separated
+
+### Decision
+
+Add `LEGAL_DOMAIN_REVIEWER_PHILIPPINES.md` as a separate learning and jurisdiction-isolation
+reference. Do not add its material to the Singapore runtime corpus or claim Philippine workflow
+support yet.
+
+### Why
+
+Philippine material is useful for domain study and for testing that Singapore retrieval does not
+cross jurisdiction boundaries. Mixing it into an unfiltered legal index would create a serious
+wrong-jurisdiction failure mode that a fluent model could hide.
+
+### Source boundary
+
+The document uses official or primary-source starting points from the Philippine Supreme Court
+E-Library and National Privacy Commission. Each source must still be rechecked for current
+status, exact version, scope, and legal effect before ingestion or use.
+
+### Activation trigger
+
+Support Philippine workflow only after a separate source review, explicit product decision,
+PH-specific evaluation cases, and a human review boundary are approved.
+
+## 2026-08-14 - Use two bounded LLM calls
+
+### Decision
+
+Use one LLM call to extract candidate obligations and a second LLM call to explain validated
+findings. Keep retrieval, comparison, citation checks, status assignment, and refusal behavior in
+Python.
+
+### Why
+
+The model is useful for language understanding and clear explanations, but it must not be the
+authority for legal support. Two named calls are easier to test, inspect, cost, and explain than a
+single prompt that silently performs every stage.
+
+### Boundary
+
+Allow at most one repair attempt for invalid structured output. Do not add an open-ended agent loop
+to the legal review runtime.
+
+## 2026-08-14 - Pilot loop engineering for project development
+
+### Decision
+
+Use a repeatable goal -> action -> observation -> adjustment -> verification -> stop loop for
+building and evaluating the project. Record the loop rules in `LOOP_ENGINEERING.md`.
+
+### Why
+
+This lets the agent iterate against real tests and evaluation evidence instead of producing a large
+unverified change. It also keeps Ren in control through explicit review gates.
+
+### Boundary
+
+Loop engineering is a development workflow here, not permission for the product to make autonomous
+legal decisions or run indefinitely.
+
+## 2026-08-14 - Run a bounded autonomous build pilot
+
+### Decision
+
+Allow the agent to implement the local MVP in staged loops, with tests, security checks,
+documentation checks, explicit stop conditions, and human gates.
+
+### Boundary
+
+The pilot may edit project files and run local checks, but may not commit, push, deploy, add private
+or unreviewed legal material, change jurisdiction scope, weaken checks, or make final legal claims.
+Provider credentials, new sources, and deployment remain human decisions.
+
+## 2026-08-14 - Commit verified loop checkpoints
+
+### Decision
+
+Use one local commit for each completed and verified loop or stage. Do not commit failed retries,
+cache files, secrets, private documents, or unrelated Workshop changes.
+
+### Why
+
+Checkpoint commits make autonomous progress reviewable and reversible without polluting history with
+every intermediate attempt. The project needs its own repository because the Workshop parent contains
+unrelated user changes.
+
+### Boundary
+
+Checkpointing never includes pushing, deployment, or a claim that the legal workflow is correct.
