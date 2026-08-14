@@ -1,8 +1,8 @@
-from datetime import date
 import json
-from pathlib import Path
 import shutil
 import sqlite3
+from datetime import date
+from pathlib import Path
 
 import pytest
 
@@ -10,7 +10,6 @@ from legal_gateway.models import SourceKind
 from legal_gateway.search import search_passages
 from legal_gateway.sources import SourceStore
 from tools.ingest_sources import ingest_directory
-
 
 FIXTURE_DIR = Path(__file__).parents[1] / "data" / "fixtures"
 

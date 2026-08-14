@@ -1,9 +1,10 @@
 """Filtered, explainable full-text search over the source registry."""
 
-from datetime import date
 import re
+from datetime import date
 
 from .models import Passage, SourceKind
+from .semantic import ChromaSemanticIndex
 from .sources import SourceStore
 
 
@@ -55,3 +56,40 @@ def search_passages(
         (fts_query, jurisdiction, as_of.isoformat(), as_of.isoformat(), *kind_values, limit),
     ).fetchall()
     return [Passage.model_validate(dict(row)) for row in rows]
+
+
+def hybrid_search(
+    store: SourceStore,
+    semantic_index: ChromaSemanticIndex,
+    query: str,
+    jurisdiction: str,
+    as_of: date,
+    limit: int = 5,
+    source_kinds: tuple[SourceKind, ...] | None = None,
+) -> list[Passage]:
+    """Merge exact and semantic results with exact matches first and stable deduplication."""
+    exact_results = search_passages(
+        store,
+        query=query,
+        jurisdiction=jurisdiction,
+        as_of=as_of,
+        limit=limit,
+        source_kinds=source_kinds,
+    )
+    semantic_results = semantic_index.search(
+        query=query,
+        jurisdiction=jurisdiction,
+        as_of=as_of,
+        limit=limit,
+        source_kinds=source_kinds,
+    )
+    merged: list[Passage] = []
+    seen_ids: set[str] = set()
+    for passage in [*exact_results, *semantic_results]:
+        if passage.passage_id in seen_ids:
+            continue
+        seen_ids.add(passage.passage_id)
+        merged.append(passage)
+        if len(merged) == limit:
+            break
+    return merged

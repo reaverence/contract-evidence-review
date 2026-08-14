@@ -49,5 +49,10 @@ class FakeModelClient:
         """Return a deterministic explanation for local tests."""
         self.explanation_calls += 1
         evidence_ids = ", ".join(passage.passage_id for passage in authority_passages)
-        statuses = ", ".join(f"{finding.obligation_id}: {finding.status.value}" for finding in findings)
-        return f"Reviewed {len(obligations)} obligation(s). Findings: {statuses}. Evidence: {evidence_ids}."
+        statuses = ", ".join(
+            f"{finding.obligation_id}: {finding.status.value}" for finding in findings
+        )
+        return (
+            f"Reviewed {len(obligations)} obligation(s). Findings: {statuses}. "
+            f"Evidence: {evidence_ids}."
+        )

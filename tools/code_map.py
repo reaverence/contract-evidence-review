@@ -8,11 +8,10 @@ from __future__ import annotations
 
 import argparse
 import ast
-from dataclasses import dataclass, field
-from pathlib import Path
 import re
 import sys
-
+from dataclasses import dataclass, field
+from pathlib import Path
 
 TAG_PATTERN = re.compile(r"\[([A-Z][A-Z0-9_-]*)\]")
 SKIP_DIRECTORIES = {".git", ".venv", "__pycache__", "node_modules"}
@@ -207,7 +206,9 @@ def render_markdown(root: Path, modules: list[ModuleMap]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--src", type=Path, required=True, help="directory containing Python source")
+    parser.add_argument(
+        "--src", type=Path, required=True, help="directory containing Python source"
+    )
     parser.add_argument("--output", type=Path, help="write Markdown to this file instead of stdout")
     args = parser.parse_args()
 

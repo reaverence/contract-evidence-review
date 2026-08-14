@@ -1,7 +1,7 @@
 """SQLite-backed source and passage registry for the local MVP."""
 
-from datetime import date
 import sqlite3
+from datetime import date
 
 from .models import Passage, SourceDocument
 
@@ -94,7 +94,8 @@ class SourceStore:
                 ),
             )
             self.connection.execute(
-                "INSERT INTO passages_fts (passage_id, source_id, heading, text) VALUES (?, ?, ?, ?)",
+                "INSERT INTO passages_fts "
+                "(passage_id, source_id, heading, text) VALUES (?, ?, ?, ?)",
                 (passage.passage_id, passage.source_id, passage.heading, passage.text),
             )
         self.connection.commit()
@@ -111,6 +112,35 @@ class SourceStore:
             (source_id,),
         ).fetchall()
         return [Passage.model_validate(dict(row)) for row in rows]
+
+    def get_source(self, source_id: str) -> SourceDocument:
+        """Return one source record or raise when its ID is not present."""
+        row = self.connection.execute(
+            """
+            SELECT source_id, title, authority, jurisdiction, source_url, source_kind,
+                   version_label, effective_from, effective_to, retrieved_at, content_hash,
+                   usage_note
+            FROM source_documents
+            WHERE source_id = ?
+            """,
+            (source_id,),
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"unknown source_id: {source_id}")
+        return SourceDocument.model_validate(dict(row))
+
+    def list_sources(self) -> list[SourceDocument]:
+        """Return all source records in stable ID order."""
+        rows = self.connection.execute(
+            """
+            SELECT source_id, title, authority, jurisdiction, source_url, source_kind,
+                   version_label, effective_from, effective_to, retrieved_at, content_hash,
+                   usage_note
+            FROM source_documents
+            ORDER BY source_id
+            """
+        ).fetchall()
+        return [SourceDocument.model_validate(dict(row)) for row in rows]
 
     def source_is_allowed(self, source_id: str, jurisdiction: str, as_of: date) -> bool:
         """Check that a source exists, matches jurisdiction, and is effective on a date."""

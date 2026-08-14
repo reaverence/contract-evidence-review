@@ -173,3 +173,23 @@ prevents an autonomous loop from silently overwriting a runtime artifact.
 
 The fixtures are not legal authority. Real sources require separate authority, usage, version,
 effective-date, and evaluation review before ingestion.
+
+## 2026-08-15 - Accept a local-only Chroma exception for the demo
+
+### Decision
+
+Accept Chroma for this local portfolio demo behind a narrow experimental boundary. Do not run a
+Chroma server, expose a Chroma HTTP endpoint, or present the semantic index as production-ready
+while the current dependency has no patched release in the security audit.
+
+### Mitigations
+
+Use `PersistentClient` only, allow the approved embedding model or an existing local model
+directory, and pass `trust_remote_code=False` explicitly. SQLite remains the source registry and
+synthetic fixtures remain the only indexed corpus.
+
+### Boundary
+
+Ren reviewed and accepted the residual risk for local development and demonstration. Stage 3 is
+complete for the local demo, but the production/deployment gate remains open until we either
+upgrade to an audited patched Chroma release or replace the semantic-store dependency.

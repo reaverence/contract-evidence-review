@@ -1,7 +1,7 @@
 """Evidence-bounded obligation extraction, comparison, and explanation."""
 
-from datetime import datetime, timezone
 import re
+from datetime import datetime, timezone
 
 from .llm import ModelClient
 from .models import (
@@ -13,7 +13,8 @@ from .models import (
     ReviewResult,
     SourceKind,
 )
-from .search import search_passages
+from .search import hybrid_search, search_passages
+from .semantic import ChromaSemanticIndex
 from .sources import SourceStore
 
 
@@ -41,7 +42,10 @@ def _compare_obligation(obligation: Obligation, authority_passages: list[Passage
         obligation_id=obligation.obligation_id,
         status=FindingStatus.SUPPORTED,
         authority_passage_ids=[passage.passage_id for passage in matching_passages],
-        reason="Retrieved authority evidence contains matching obligation terms; human review remains required.",
+        reason=(
+            "Retrieved authority evidence contains matching obligation terms; "
+            "human review remains required."
+        ),
     )
 
 
@@ -49,6 +53,7 @@ def review_document(
     store: SourceStore,
     request: ReviewRequest,
     model: ModelClient,
+    semantic_index: ChromaSemanticIndex | None = None,
 ) -> ReviewResult:
     """Run the two-call review workflow with deterministic evidence checks."""
     contract_passages = store.get_passages(request.document_id)
@@ -57,13 +62,28 @@ def review_document(
     if not store.source_is_allowed(request.document_id, request.jurisdiction, request.as_of):
         raise ValueError("document is outside the requested jurisdiction or effective date")
 
-    authority_passages = search_passages(
-        store,
-        query=request.requirement_text,
-        jurisdiction=request.jurisdiction,
-        as_of=request.as_of,
-        source_kinds=(SourceKind.LEGISLATION, SourceKind.GUIDANCE),
+    source_kinds = (
+        SourceKind.LEGISLATION,
+        SourceKind.GUIDANCE,
+        SourceKind.SYNTHETIC_POLICY,
     )
+    if semantic_index is None:
+        authority_passages = search_passages(
+            store,
+            query=request.requirement_text,
+            jurisdiction=request.jurisdiction,
+            as_of=request.as_of,
+            source_kinds=source_kinds,
+        )
+    else:
+        authority_passages = hybrid_search(
+            store,
+            semantic_index=semantic_index,
+            query=request.requirement_text,
+            jurisdiction=request.jurisdiction,
+            as_of=request.as_of,
+            source_kinds=source_kinds,
+        )
     obligations = model.extract_obligations(contract_passages)
     contract_ids = {passage.passage_id for passage in contract_passages}
     if any(
