@@ -5,6 +5,7 @@ description = "A bounded, evidence-grounded legal obligations review gateway."
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115,<1.0",
+    "httpx>=0.27,<1.0",
     "pydantic>=2.0,<3.0",
     "uvicorn>=0.30,<1.0",
     "mcp>=1.27,<2.0",

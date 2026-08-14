@@ -107,3 +107,76 @@ def test_content_hash_changes_when_snapshot_content_changes(tmp_path: Path) -> N
     )
 
     assert first_entries[0]["content_hash"] != second_entries[0]["content_hash"]
+
+
+def test_real_source_snapshot_requires_approval_record(tmp_path: Path) -> None:
+    input_dir = tmp_path / "real-source"
+    input_dir.mkdir()
+    source = {
+        "source": {
+            "source_id": "real-looking-source",
+            "title": "Synthetic legal-looking source",
+            "authority": "Synthetic authority",
+            "jurisdiction": "SG",
+            "source_url": "https://sso.agc.gov.sg/Act/PDPA2012",
+            "source_kind": "legislation",
+            "version_label": "candidate",
+            "effective_from": "2026-01-01",
+            "retrieved_at": "2026-08-15T00:00:00+00:00",
+            "usage_note": "Synthetic test only",
+        },
+        "passages": [
+            {
+                "passage_id": "real-looking-source-p1",
+                "source_id": "real-looking-source",
+                "heading": "Synthetic section",
+                "locator": "1",
+                "text": "Synthetic text",
+            }
+        ],
+    }
+    (input_dir / "source.json").write_text(json.dumps(source), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="review_status"):
+        ingest_directory(input_dir, tmp_path / "sources.sqlite3", tmp_path / "manifest.json")
+
+
+def test_approved_real_source_records_review_status(tmp_path: Path) -> None:
+    input_dir = tmp_path / "approved-source"
+    input_dir.mkdir()
+    source = {
+        "review_status": "approved",
+        "review_record": {
+            "reviewer": "Ren",
+            "reviewed_at": "2026-08-15",
+            "version_confirmed": True,
+            "usage_confirmed": True,
+            "effective_date_confirmed": True,
+        },
+        "source": {
+            "source_id": "approved-looking-source",
+            "title": "Synthetic approved legal-looking source",
+            "authority": "Synthetic authority",
+            "jurisdiction": "SG",
+            "source_url": "https://sso.agc.gov.sg/Act/PDPA2012",
+            "source_kind": "legislation",
+            "version_label": "candidate",
+            "effective_from": "2026-01-01",
+            "retrieved_at": "2026-08-15T00:00:00+00:00",
+            "usage_note": "Synthetic test only",
+        },
+        "passages": [
+            {
+                "passage_id": "approved-looking-source-p1",
+                "source_id": "approved-looking-source",
+                "heading": "Synthetic section",
+                "locator": "1",
+                "text": "Synthetic text",
+            }
+        ],
+    }
+    (input_dir / "source.json").write_text(json.dumps(source), encoding="utf-8")
+
+    entries = ingest_directory(input_dir, tmp_path / "sources.sqlite3", tmp_path / "manifest.json")
+
+    assert entries[0]["review_status"] == "approved"

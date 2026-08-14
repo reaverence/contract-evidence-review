@@ -53,6 +53,11 @@ Build the optional local semantic index:
 The dependency audit currently reports the documented Chroma advisory. That finding is accepted
 for local demonstration only; a clean audit is required before deployment.
 
+To enable the provider-neutral adapter after setting credentials locally, add
+`--llm-provider openai-compatible` and set `LEGAL_GATEWAY_LLM_BASE_URL`,
+`LEGAL_GATEWAY_LLM_API_KEY`, and `LEGAL_GATEWAY_LLM_MODEL`. The adapter is mock-tested and does
+not store credentials in the repository.
+
 ## Run the local boundaries
 
 Start the stdio MCP server:
@@ -72,6 +77,8 @@ Start the local HTTP server:
 
 The HTTP routes are documented in [HTTP_SERVING_DESIGN.md](HTTP_SERVING_DESIGN.md). The MCP tools
 are documented in [SERVING_DESIGN.md](SERVING_DESIGN.md).
+
+Real-source candidates and their approval gate are documented in [SOURCE_REVIEW.md](SOURCE_REVIEW.md).
 
 ## Project map
 

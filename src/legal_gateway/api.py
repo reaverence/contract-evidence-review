@@ -89,6 +89,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--index-dir", type=Path)
     parser.add_argument("--model-cache-dir", type=Path)
+    parser.add_argument("--llm-provider", default=None)
     parser.add_argument("--host", default=os.environ.get("LEGAL_GATEWAY_HOST", "127.0.0.1"))
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--api-key", default=os.environ.get("LEGAL_GATEWAY_API_KEY"))
@@ -100,7 +101,12 @@ def main() -> int:
     args = _build_parser().parse_args()
     if args.host not in LOCAL_HOSTS and not args.api_key:
         raise SystemExit("--api-key or LEGAL_GATEWAY_API_KEY is required off localhost")
-    service = build_runtime_service(args.database, args.index_dir, args.model_cache_dir)
+    service = build_runtime_service(
+        args.database,
+        args.index_dir,
+        args.model_cache_dir,
+        args.llm_provider,
+    )
     uvicorn.run(create_app(service, args.api_key), host=args.host, port=args.port)
     return 0
 

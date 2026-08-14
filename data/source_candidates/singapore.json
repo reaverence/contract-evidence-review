@@ -1,0 +1,27 @@
+{
+  "jurisdiction": "SG",
+  "last_checked": "2026-08-15",
+  "status": "candidate_only",
+  "candidates": [
+    {
+      "candidate_id": "sg-pdpa-2012",
+      "title": "Personal Data Protection Act 2012",
+      "authority": "Attorney-General's Chambers",
+      "jurisdiction": "SG",
+      "source_kind": "legislation",
+      "canonical_url": "https://sso.agc.gov.sg/Act/PDPA2012",
+      "status": "pending_human_review",
+      "usage_note": "Official Singapore Statutes Online candidate; confirm current version and reproduction decision before snapshotting."
+    },
+    {
+      "candidate_id": "sg-pdpc-key-concepts-2021",
+      "title": "Advisory Guidelines on Key Concepts in the PDPA",
+      "authority": "Personal Data Protection Commission Singapore",
+      "jurisdiction": "SG",
+      "source_kind": "guidance",
+      "canonical_url": "https://www.pdpc.gov.sg/-/media/Files/PDPC/PDF-Files/Advisory-Guidelines/AG-on-Key-Concepts/Advisory-Guidelines-on-Key-Concepts-in-the-PDPA-1-Oct-2021.pdf",
+      "status": "pending_human_review",
+      "usage_note": "Official PDPC candidate; confirm whether a newer revision exists before snapshotting."
+    }
+  ]
+}

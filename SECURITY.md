@@ -13,6 +13,8 @@ production legal service and it must not be used to make an unsupervised legal d
 - SQLite remains the authoritative source registry; Chroma is a derived retrieval index.
 - Only reviewed synthetic fixtures are indexed at this stage.
 - Runtime databases, indexes, model caches, and audit caches are ignored by Git.
+- Provider credentials are read from environment variables only and are never included in prompts,
+  logs, source snapshots, or manifests.
 
 ## Dependency finding
 

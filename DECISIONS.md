@@ -250,3 +250,21 @@ binding without a key.
 
 This is a local demo interface, not a production security boundary. HTTPS, durable identity,
 rate limiting, metrics, and deployment remain separate decisions.
+
+## 2026-08-15 - Add a provider-neutral LLM adapter and source promotion gate
+
+### Decision
+
+Add an environment-backed OpenAI-compatible model adapter with mock transport tests, and require
+explicit review metadata before real Singapore legislation or guidance can be ingested.
+
+### Why
+
+This creates a usable provider boundary without choosing a vendor or committing credentials, while
+the source gate prevents an official URL from silently becoming an approved legal corpus.
+
+### Boundary
+
+The default runtime remains unconfigured until `--llm-provider openai-compatible` is selected with
+local environment settings. Candidate URLs are metadata-only. Real source snapshots, provider
+credentials, new jurisdictions, and deployment remain human-gated.

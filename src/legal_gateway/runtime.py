@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import sys
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from .llm import UnconfiguredModelClient
+from .llm import ModelClient, OpenAICompatibleModelClient, UnconfiguredModelClient
 from .semantic import ChromaSemanticIndex, sentence_transformer_embedding
 from .service import ReviewService
 from .sources import SourceStore
@@ -17,6 +18,7 @@ def build_runtime_service(
     database_path: Path,
     index_path: Path | None = None,
     model_cache_dir: Path | None = None,
+    llm_provider: str | None = None,
 ) -> ReviewService:
     """Build the local service and keep its SQLite connection alive for the process."""
     database_path = database_path.resolve(strict=True)
@@ -32,4 +34,12 @@ def build_runtime_service(
                     local_files_only=True,
                 ),
             )
-    return ReviewService(store, UnconfiguredModelClient(), semantic_index)
+    provider = llm_provider or os.environ.get("LEGAL_GATEWAY_LLM_PROVIDER", "none")
+    model: ModelClient
+    if provider == "none":
+        model = UnconfiguredModelClient()
+    elif provider == "openai-compatible":
+        model = OpenAICompatibleModelClient.from_env()
+    else:
+        raise ValueError(f"unsupported LLM provider: {provider}")
+    return ReviewService(store, model, semantic_index)

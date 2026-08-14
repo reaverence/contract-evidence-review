@@ -94,13 +94,19 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--index-dir", type=Path)
     parser.add_argument("--model-cache-dir", type=Path)
+    parser.add_argument("--llm-provider", default=None)
     return parser
 
 
 def main() -> int:
     """Run the local stdio server with an explicit unconfigured-model boundary."""
     args = _build_parser().parse_args()
-    service = build_runtime_service(args.database, args.index_dir, args.model_cache_dir)
+    service = build_runtime_service(
+        args.database,
+        args.index_dir,
+        args.model_cache_dir,
+        args.llm_provider,
+    )
     create_server(service).run(transport="stdio")
     return 0
 

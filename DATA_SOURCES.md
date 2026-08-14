@@ -37,3 +37,8 @@ unreviewed legal documents.
 
 Real Singapore sources require a separate source review covering authority, canonical URL, version,
 effective dates, reproduction/usage rights, hashes, and evaluation cases before ingestion.
+
+Candidate URLs are recorded separately in `data/source_candidates/singapore.json` and checked with
+`tools/validate_source_candidates.py`. A real legislation or guidance snapshot must also contain
+`review_status: "approved"` and a complete `review_record`; ingestion rejects it otherwise. See
+`SOURCE_REVIEW.md` for the promotion checklist.
