@@ -45,3 +45,14 @@ of these decisions must be recorded in `DECISIONS.md`:
 Run the focused tests, Ruff, and `pip-audit`. A passing test suite does not override a dependency
 vulnerability. New sources, real personal data, provider credentials, network exposure, and
 deployment require a separate human review.
+
+The repository also provides `tools/security_check.py`, which scans tracked files for common secret
+patterns and verifies that `.env` files and runtime artifacts are ignored. It does not replace a
+secret scanner, dependency audit, or deployment review.
+
+## Logging status
+
+The current MVP does not log full request bodies, prompts, contract text, secrets, or generated
+content. MCP stdout remains reserved for protocol messages. Request IDs, latency metrics, durable
+audit events, and production log retention are not implemented yet; they belong to the operations
+and deployment loops.

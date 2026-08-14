@@ -214,6 +214,25 @@ The server accepts no uploads, writes, arbitrary paths, or contract sources as a
 The runtime uses an explicit unconfigured-model error until a provider adapter is separately
 reviewed. HTTP, authentication, and deployment are later loops.
 
+## 2026-08-15 - Use a small deterministic evaluation gate
+
+### Decision
+
+Use a six-case synthetic seed evaluation and repository security check as the Stage 5 baseline.
+Require every seed case to pass before checkpointing, while explicitly withholding production or
+legal-accuracy claims until the larger reviewed golden set exists.
+
+### Why
+
+A small executable regression set gives the project a measurable feedback loop without inventing
+unreviewed legal expectations. The security check catches accidental secrets and ignored-runtime
+drift before changes enter Git.
+
+### Boundary
+
+The seed set is not a substitute for domain review, a 30-case golden set, dependency auditing,
+provider testing, or deployment security review.
+
 ## 2026-08-15 - Add a thin protected HTTP boundary
 
 ### Decision
