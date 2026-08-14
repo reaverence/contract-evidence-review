@@ -56,3 +56,20 @@ class FakeModelClient:
             f"Reviewed {len(obligations)} obligation(s). Findings: {statuses}. "
             f"Evidence: {evidence_ids}."
         )
+
+
+class UnconfiguredModelClient:
+    """Fail clearly until a real provider is deliberately configured."""
+
+    def extract_obligations(self, contract_passages: list[Passage]) -> list[Obligation]:
+        """Reject review execution without a configured model provider."""
+        raise RuntimeError("LLM provider is not configured for this local MCP server")
+
+    def explain_review(
+        self,
+        obligations: list[Obligation],
+        findings: list[Finding],
+        authority_passages: list[Passage],
+    ) -> str:
+        """Reject explanation execution without a configured model provider."""
+        raise RuntimeError("LLM provider is not configured for this local MCP server")

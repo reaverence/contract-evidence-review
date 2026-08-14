@@ -85,10 +85,20 @@ class Finding(BaseModel):
 class ReviewRequest(BaseModel):
     """Input for the first document-versus-requirement workflow."""
 
-    document_id: str = Field(min_length=1)
-    requirement_text: str = Field(min_length=1)
+    document_id: str = Field(min_length=1, max_length=200)
+    requirement_text: str = Field(min_length=1, max_length=2000)
     jurisdiction: str = Field(min_length=2, max_length=2)
     as_of: date
+
+
+class AuthoritySearchRequest(BaseModel):
+    """Bounded input for read-only authority retrieval."""
+
+    query: str = Field(min_length=1, max_length=1000)
+    jurisdiction: str = Field(min_length=2, max_length=2)
+    as_of: date
+    limit: int = Field(default=5, ge=1, le=20)
+    source_kinds: list[SourceKind] | None = None
 
 
 class ReviewResult(BaseModel):

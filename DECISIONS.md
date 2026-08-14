@@ -193,3 +193,23 @@ synthetic fixtures remain the only indexed corpus.
 Ren reviewed and accepted the residual risk for local development and demonstration. Stage 3 is
 complete for the local demo, but the production/deployment gate remains open until we either
 upgrade to an audited patched Chroma release or replace the semantic-store dependency.
+
+## 2026-08-15 - Start serving with local stdio MCP
+
+### Decision
+
+Expose the existing `ReviewService` through a local stdio MCP server before adding HTTP serving.
+Implement only `search_authorities` and `review_document_against_requirement` in the first serving
+loop.
+
+### Why
+
+The MCP boundary demonstrates a real tool call while keeping the transport local, read-only, and
+easy to test. A shared service prevents the transport from growing a second retrieval or review
+implementation.
+
+### Boundary
+
+The server accepts no uploads, writes, arbitrary paths, or contract sources as authority targets.
+The runtime uses an explicit unconfigured-model error until a provider adapter is separately
+reviewed. HTTP, authentication, and deployment are later loops.
