@@ -101,6 +101,13 @@ class AuthoritySearchRequest(BaseModel):
     source_kinds: list[SourceKind] | None = None
 
 
+class SourceDetails(BaseModel):
+    """Read-only source metadata and citeable passages for an allowed source."""
+
+    source: SourceDocument
+    passages: list[Passage]
+
+
 class ReviewResult(BaseModel):
     """The user-facing, evidence-linked review result."""
 

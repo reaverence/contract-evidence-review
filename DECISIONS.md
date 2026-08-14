@@ -213,3 +213,21 @@ implementation.
 The server accepts no uploads, writes, arbitrary paths, or contract sources as authority targets.
 The runtime uses an explicit unconfigured-model error until a provider adapter is separately
 reviewed. HTTP, authentication, and deployment are later loops.
+
+## 2026-08-15 - Add a thin protected HTTP boundary
+
+### Decision
+
+Expose `/health`, `/review`, and `/sources/{source_id}` through FastAPI. Keep the routes read-only
+and route review requests through the same `ReviewService` used by MCP.
+
+### Why
+
+This proves a conventional application boundary without creating a second business-logic path.
+An optional API key protects review and source routes, and the executable refuses non-localhost
+binding without a key.
+
+### Boundary
+
+This is a local demo interface, not a production security boundary. HTTPS, durable identity,
+rate limiting, metrics, and deployment remain separate decisions.

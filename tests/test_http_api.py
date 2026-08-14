@@ -1,0 +1,91 @@
+import hashlib
+import sqlite3
+from datetime import date, datetime, timezone
+
+from fastapi.testclient import TestClient
+
+from legal_gateway.api import create_app
+from legal_gateway.llm import FakeModelClient
+from legal_gateway.models import Obligation, Passage, SourceDocument, SourceKind
+from legal_gateway.service import ReviewService
+from legal_gateway.sources import SourceStore
+
+
+def _hash(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def test_http_api_protects_routes_and_uses_shared_service() -> None:
+    store = SourceStore(sqlite3.connect(":memory:", check_same_thread=False))
+    contract = SourceDocument(
+        source_id="contract-http",
+        title="Synthetic HTTP contract",
+        authority="Synthetic authority",
+        jurisdiction="SG",
+        source_kind=SourceKind.SYNTHETIC_CONTRACT,
+        version_label="v1",
+        effective_from=date(2026, 1, 1),
+        retrieved_at=datetime(2026, 8, 15, tzinfo=timezone.utc),
+        content_hash=_hash("contract-http"),
+        usage_note="Synthetic HTTP test fixture.",
+    )
+    contract_passage = Passage(
+        passage_id="contract-http-p1",
+        source_id=contract.source_id,
+        heading="Reporting",
+        locator="8.2",
+        text="The vendor must report security incidents to the customer.",
+        text_hash=_hash("contract-http-p1"),
+    )
+    authority = contract.model_copy(
+        update={
+            "source_id": "authority-http",
+            "title": "Synthetic HTTP authority",
+            "source_kind": SourceKind.LEGISLATION,
+            "content_hash": _hash("authority-http"),
+        }
+    )
+    authority_passage = contract_passage.model_copy(
+        update={
+            "passage_id": "authority-http-p1",
+            "source_id": authority.source_id,
+            "locator": "4",
+            "text": "A vendor must report security incidents to the responsible organization.",
+            "text_hash": _hash("authority-http-p1"),
+        }
+    )
+    store.add_source(contract, [contract_passage])
+    store.add_source(authority, [authority_passage])
+    obligation = Obligation(
+        obligation_id="obligation-http",
+        subject="vendor",
+        action="report",
+        object="security incidents",
+        source_passage_ids=[contract_passage.passage_id],
+    )
+    service = ReviewService(store, FakeModelClient([obligation]))
+    client = TestClient(create_app(service, api_key="demo-secret"))
+
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.json()["status"] == "ok"
+
+    request = {
+        "document_id": "contract-http",
+        "requirement_text": "report security incidents",
+        "jurisdiction": "SG",
+        "as_of": "2026-08-15",
+    }
+    assert client.post("/review", json=request).status_code == 401
+
+    review = client.post("/review", json=request, headers={"X-API-Key": "demo-secret"})
+    assert review.status_code == 200
+    assert review.json()["not_legal_advice"] is True
+
+    source = client.get("/sources/authority-http", headers={"X-API-Key": "demo-secret"})
+    assert source.status_code == 200
+    assert source.json()["source"]["source_id"] == "authority-http"
+    assert source.json()["passages"][0]["locator"] == "4"
+
+    missing = client.get("/sources/not-allow-listed", headers={"X-API-Key": "demo-secret"})
+    assert missing.status_code == 404

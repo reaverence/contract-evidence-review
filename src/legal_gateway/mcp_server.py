@@ -3,18 +3,14 @@
 from __future__ import annotations
 
 import argparse
-import sqlite3
-import sys
-from contextlib import redirect_stdout
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
-from .llm import UnconfiguredModelClient
 from .models import AuthoritySearchRequest, Passage, ReviewRequest
-from .semantic import ChromaSemanticIndex, sentence_transformer_embedding
+from .runtime import build_runtime_service
 from .service import ReviewService
 from .sources import SourceStore
 
@@ -104,20 +100,7 @@ def _build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     """Run the local stdio server with an explicit unconfigured-model boundary."""
     args = _build_parser().parse_args()
-    database_path = args.database.resolve(strict=True)
-    connection = sqlite3.connect(database_path)
-    store = SourceStore(connection)
-    semantic_index = None
-    if args.index_dir is not None:
-        with redirect_stdout(sys.stderr):
-            semantic_index = ChromaSemanticIndex(
-                args.index_dir.resolve(strict=True),
-                sentence_transformer_embedding(
-                    cache_folder=args.model_cache_dir,
-                    local_files_only=True,
-                ),
-            )
-    service = ReviewService(store, UnconfiguredModelClient(), semantic_index)
+    service = build_runtime_service(args.database, args.index_dir, args.model_cache_dir)
     create_server(service).run(transport="stdio")
     return 0
 
