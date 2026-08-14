@@ -1,0 +1,31 @@
+{
+  "source": {
+    "source_id": "synthetic-vendor-contract-v1",
+    "title": "Synthetic Vendor Services Agreement",
+    "authority": "Synthetic project fixture",
+    "jurisdiction": "SG",
+    "source_url": null,
+    "source_kind": "synthetic_contract",
+    "version_label": "v1",
+    "effective_from": "2026-01-01",
+    "effective_to": null,
+    "retrieved_at": "2026-08-15T00:00:00+00:00",
+    "usage_note": "Synthetic contract for local testing; not legal advice or a real agreement."
+  },
+  "passages": [
+    {
+      "passage_id": "synthetic-vendor-contract-v1-p1",
+      "source_id": "synthetic-vendor-contract-v1",
+      "heading": "Security incidents",
+      "locator": "8.2",
+      "text": "The vendor must report security incidents to the customer."
+    },
+    {
+      "passage_id": "synthetic-vendor-contract-v1-p2",
+      "source_id": "synthetic-vendor-contract-v1",
+      "heading": "Records",
+      "locator": "9.1",
+      "text": "The vendor must keep service records for the contract period."
+    }
+  ]
+}

@@ -155,3 +155,21 @@ unrelated user changes.
 ### Boundary
 
 Checkpointing never includes pushing, deployment, or a claim that the legal workflow is correct.
+
+## 2026-08-15 - Use structured synthetic snapshots for Stage 2 ingestion
+
+### Decision
+
+Represent the first local corpus as one JSON snapshot per source. Ingestion validates the source,
+computes passage and content hashes, enforces the Singapore-only corpus boundary, writes a persistent
+SQLite/FTS5 database, and emits a manifest.
+
+### Why
+
+The format is easy to inspect, diff, test, and rebuild. Refusing existing database or manifest paths
+prevents an autonomous loop from silently overwriting a runtime artifact.
+
+### Boundary
+
+The fixtures are not legal authority. Real sources require separate authority, usage, version,
+effective-date, and evaluation review before ingestion.

@@ -1,0 +1,110 @@
+from datetime import date
+import json
+from pathlib import Path
+import shutil
+import sqlite3
+
+import pytest
+
+from legal_gateway.models import SourceKind
+from legal_gateway.search import search_passages
+from legal_gateway.sources import SourceStore
+from tools.ingest_sources import ingest_directory
+
+
+FIXTURE_DIR = Path(__file__).parents[1] / "data" / "fixtures"
+
+
+def test_ingestion_builds_persistent_database_and_manifest(tmp_path: Path) -> None:
+    database_path = tmp_path / "runtime" / "sources.sqlite3"
+    manifest_path = tmp_path / "runtime" / "source-manifest.json"
+
+    entries = ingest_directory(FIXTURE_DIR, database_path, manifest_path)
+
+    assert database_path.exists()
+    assert manifest_path.exists()
+    assert {entry["source_id"] for entry in entries} == {
+        "synthetic-vendor-contract-v1",
+        "synthetic-requirement-v1",
+    }
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["jurisdiction"] == "SG"
+    assert all(entry["content_hash"] for entry in manifest["sources"])
+
+    connection = sqlite3.connect(database_path)
+    store = SourceStore(connection)
+    results = search_passages(
+        store,
+        "report security incidents",
+        jurisdiction="SG",
+        as_of=date(2026, 8, 15),
+        source_kinds=(SourceKind.SYNTHETIC_POLICY,),
+    )
+    assert [passage.passage_id for passage in results] == ["synthetic-requirement-v1-p1"]
+    connection.close()
+
+
+def test_ingestion_rejects_non_singapore_source(tmp_path: Path) -> None:
+    input_dir = tmp_path / "fixtures"
+    input_dir.mkdir()
+    source = {
+        "source": {
+            "source_id": "philippines-source",
+            "title": "Out-of-scope fixture",
+            "authority": "Synthetic fixture",
+            "jurisdiction": "PH",
+            "source_kind": "synthetic_policy",
+            "version_label": "v1",
+            "effective_from": "2026-01-01",
+            "retrieved_at": "2026-08-15T00:00:00+00:00",
+            "usage_note": "Out-of-scope test fixture"
+        },
+        "passages": [
+            {
+                "passage_id": "philippines-source-p1",
+                "source_id": "philippines-source",
+                "heading": "Scope",
+                "locator": "1",
+                "text": "This source must not enter the Singapore corpus."
+            }
+        ]
+    }
+    (input_dir / "out_of_scope.json").write_text(json.dumps(source), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Singapore"):
+        ingest_directory(input_dir, tmp_path / "sources.sqlite3", tmp_path / "manifest.json")
+
+
+def test_ingestion_refuses_existing_database(tmp_path: Path) -> None:
+    database_path = tmp_path / "sources.sqlite3"
+    database_path.write_text("do not overwrite", encoding="utf-8")
+
+    with pytest.raises(FileExistsError, match="already exists"):
+        ingest_directory(FIXTURE_DIR, database_path, tmp_path / "manifest.json")
+
+
+def test_content_hash_changes_when_snapshot_content_changes(tmp_path: Path) -> None:
+    first_input = tmp_path / "first"
+    second_input = tmp_path / "second"
+    first_input.mkdir()
+    second_input.mkdir()
+    shutil.copy(FIXTURE_DIR / "vendor_contract.json", first_input / "vendor_contract.json")
+    shutil.copy(FIXTURE_DIR / "vendor_contract.json", second_input / "vendor_contract.json")
+
+    changed_path = second_input / "vendor_contract.json"
+    changed = json.loads(changed_path.read_text(encoding="utf-8"))
+    changed["passages"][0]["text"] += " The vendor must contact the incident lead."
+    changed_path.write_text(json.dumps(changed), encoding="utf-8")
+
+    first_entries = ingest_directory(
+        first_input,
+        tmp_path / "first.sqlite3",
+        tmp_path / "first-manifest.json",
+    )
+    second_entries = ingest_directory(
+        second_input,
+        tmp_path / "second.sqlite3",
+        tmp_path / "second-manifest.json",
+    )
+
+    assert first_entries[0]["content_hash"] != second_entries[0]["content_hash"]

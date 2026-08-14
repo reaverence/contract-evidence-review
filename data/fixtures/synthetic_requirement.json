@@ -1,0 +1,24 @@
+{
+  "source": {
+    "source_id": "synthetic-requirement-v1",
+    "title": "Synthetic Incident Reporting Requirement",
+    "authority": "Synthetic project fixture",
+    "jurisdiction": "SG",
+    "source_url": null,
+    "source_kind": "synthetic_policy",
+    "version_label": "v1",
+    "effective_from": "2026-01-01",
+    "effective_to": null,
+    "retrieved_at": "2026-08-15T00:00:00+00:00",
+    "usage_note": "Synthetic requirement fixture; it is not Singapore legislation or guidance."
+  },
+  "passages": [
+    {
+      "passage_id": "synthetic-requirement-v1-p1",
+      "source_id": "synthetic-requirement-v1",
+      "heading": "Incident reporting",
+      "locator": "4",
+      "text": "A vendor must report security incidents to the responsible organization."
+    }
+  ]
+}
