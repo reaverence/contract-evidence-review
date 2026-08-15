@@ -88,6 +88,9 @@ def test_http_api_protects_routes_and_uses_shared_service() -> None:
     review = client.post("/review", json=request, headers={"X-API-Key": "demo-secret"})
     assert review.status_code == 200
     assert review.json()["not_legal_advice"] is True
+    assert review.json()["authority_sources"][0]["source_id"] == "authority-http"
+    assert review.json()["retrieval_candidates"][0]["accepted_as_evidence"] is True
+    assert "text" not in review.json()["retrieval_candidates"][0]
 
     source = client.get("/sources/authority-http", headers={"X-API-Key": "demo-secret"})
     assert source.status_code == 200

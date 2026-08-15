@@ -117,6 +117,54 @@ function renderPassages(passages) {
   });
 }
 
+function renderSourceProvenance(sources) {
+  const container = document.querySelector("#source-provenance");
+  clear(container);
+  if (!sources.length) {
+    addText(container, "p", "No source provenance is available because no authority passage was accepted.", "empty-state");
+    return;
+  }
+  sources.forEach((source) => {
+    const card = document.createElement("article");
+    card.className = "source-card";
+    addText(card, "h3", source.title);
+    addText(card, "p", `${source.authority} Â· ${source.source_kind}`, "large-text");
+    addText(card, "p", `Jurisdiction: ${source.jurisdiction}`, "muted");
+    addText(
+      card,
+      "p",
+      `Version: ${source.version_label} Â· Effective: ${source.effective_from} to ${source.effective_to || "present"}`,
+      "muted",
+    );
+    addText(card, "p", `Retrieved: ${source.retrieved_at}`, "muted");
+    if (source.source_url) addText(card, "p", `Official URL: ${source.source_url}`, "muted");
+    addText(card, "p", `Content hash: ${source.content_hash}`, "citation-id");
+    if (source.snapshot_sha256) addText(card, "p", `Snapshot hash: ${source.snapshot_sha256}`, "citation-id");
+    addText(card, "p", `Usage note: ${source.usage_note}`, "muted");
+    container.appendChild(card);
+  });
+}
+
+function renderRetrievalAudit(candidates) {
+  const container = document.querySelector("#retrieval-audit");
+  clear(container);
+  if (!candidates.length) {
+    addText(container, "p", "No authority candidates were returned by retrieval.", "empty-state");
+    return;
+  }
+  candidates.forEach((candidate) => {
+    const accepted = candidate.accepted_as_evidence;
+    const card = document.createElement("article");
+    card.className = `audit-card ${accepted ? "audit-accepted" : "audit-rejected"}`;
+    addText(card, "h3", accepted ? "USED AS EVIDENCE" : "RETRIEVED ONLY");
+    addText(card, "p", candidate.heading, "large-text");
+    addText(card, "p", `${candidate.source_id} Â· ${candidate.locator}`, "citation-id");
+    addText(card, "p", `Passage ID: ${candidate.passage_id}`, "muted");
+    addText(card, "p", candidate.reason, "muted");
+    container.appendChild(card);
+  });
+}
+
 function renderReview(payload) {
   const firstFinding = payload.findings[0];
   const status = firstFinding ? firstFinding.status : "human_review_required";
@@ -129,6 +177,8 @@ function renderReview(payload) {
   renderObligations(payload.obligations);
   renderFindings(payload.findings);
   renderPassages(payload.authority_passages);
+  renderSourceProvenance(payload.authority_sources || []);
+  renderRetrievalAudit(payload.retrieval_candidates || []);
   results.hidden = false;
   results.scrollIntoView({ behavior: "smooth", block: "start" });
 }

@@ -81,13 +81,16 @@ button:disabled { cursor: wait; opacity: .55; }
 .status-conflicting { color: var(--red); background: var(--red-bg); }
 .notice { padding: 12px 14px; border-left: 4px solid var(--amber); border-radius: 8px; color: #624c16; background: var(--amber-bg); font-size: .88rem; }
 .stack { display: grid; gap: 12px; }
-.evidence-card, .passage-card, .finding-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfe; }
+.evidence-card, .passage-card, .finding-card, .source-card, .audit-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfe; }
 .finding-supported { border-color: #b9e1c9; background: var(--green-bg); }
 .finding-incomplete, .finding-ambiguous, .finding-human_review_required { border-color: #f1d99b; background: var(--amber-bg); }
 .finding-conflicting { border-color: #efc0c0; background: var(--red-bg); }
+.audit-accepted { border-color: #b9e1c9; background: var(--green-bg); }
+.audit-rejected { border-color: var(--line); background: #fbfcfe; }
 .large-text, .passage-text { margin-bottom: 9px; }
 .citation-id { margin-bottom: 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; word-break: break-word; }
 .empty-state { margin-bottom: 0; color: var(--muted); }
+.audit-help { margin: -4px 0 16px; }
 .explanation { white-space: pre-wrap; }
 details { border-top: 1px solid var(--line); padding-top: 14px; }
 summary { color: var(--accent-dark); cursor: pointer; font-weight: 700; }

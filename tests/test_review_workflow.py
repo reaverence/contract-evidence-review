@@ -125,6 +125,11 @@ def test_review_uses_two_model_operations_and_returns_citations(store: SourceSto
     assert result.not_legal_advice is True
     assert result.findings[0].authority_passage_ids == ["authority-1-p1"]
     assert [passage.passage_id for passage in result.authority_passages] == ["authority-1-p1"]
+    assert [source.source_id for source in result.authority_sources] == ["authority-1"]
+    assert [candidate.passage_id for candidate in result.retrieval_candidates] == [
+        "authority-1-p1"
+    ]
+    assert result.retrieval_candidates[0].accepted_as_evidence is True
 
 
 def test_review_does_not_explain_or_return_unmatched_semantic_candidates(
@@ -157,6 +162,12 @@ def test_review_does_not_explain_or_return_unmatched_semantic_candidates(
     assert result.findings[0].status is FindingStatus.INCOMPLETE
     assert result.findings[0].authority_passage_ids == []
     assert result.authority_passages == []
+    assert result.authority_sources == []
+    assert [candidate.passage_id for candidate in result.retrieval_candidates] == [
+        "authority-1-p2"
+    ]
+    assert result.retrieval_candidates[0].accepted_as_evidence is False
+    assert "did not match" in result.retrieval_candidates[0].reason
     assert model.explanation_calls == 0
     assert "insufficient" in result.explanation.lower()
     assert "certification" not in result.explanation.lower()

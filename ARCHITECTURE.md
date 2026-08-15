@@ -48,6 +48,9 @@ The MVP has one workflow:
    - source passage and section;
    - jurisdiction and effective-date metadata;
    - supported, missing, ambiguous, or conflicting evidence;
+   - accepted evidence passages and their source provenance;
+   - retrieval candidates marked as evidence or retrieval-only without exposing rejected passage
+     text;
    - questions for human review.
 7. It refuses to make a conclusion when the source, date, or evidence is insufficient.
 8. It records request metadata, source IDs, latency, and error category without recording
@@ -203,6 +206,11 @@ The first implementation uses two named model calls, coordinated by `review.py`:
    authority passages accepted as evidence, then draft a concise explanation and human-review
    questions using only that evidence. If no passage is accepted, skip this call and return a
    deterministic evidence-gap explanation.
+
+The user-facing result keeps retrieval candidates separate from accepted evidence. Candidate audit
+records contain passage IDs, source IDs, locators, and the deterministic acceptance reason, but not
+the text of rejected candidates. Accepted source metadata includes authority, URL, version,
+effective dates, retrieval time, and content hashes.
 
 Python code performs retrieval, schema validation, comparison, citation checks, jurisdiction and
 date checks, and final status assignment around both calls. If a model response fails schema or

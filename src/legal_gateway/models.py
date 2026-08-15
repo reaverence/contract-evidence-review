@@ -109,6 +109,19 @@ class SourceDetails(BaseModel):
     passages: list[Passage]
 
 
+class RetrievalCandidateAudit(BaseModel):
+    """Metadata explaining whether a retrieved candidate became evidence."""
+
+    model_config = ConfigDict(frozen=True)
+
+    passage_id: str = Field(min_length=1)
+    source_id: str = Field(min_length=1)
+    heading: str = Field(min_length=1)
+    locator: str = Field(min_length=1)
+    accepted_as_evidence: bool
+    reason: str = Field(min_length=1)
+
+
 class ReviewResult(BaseModel):
     """The user-facing, evidence-linked review result."""
 
@@ -116,6 +129,8 @@ class ReviewResult(BaseModel):
     obligations: list[Obligation]
     findings: list[Finding]
     authority_passages: list[Passage]
+    authority_sources: list[SourceDocument]
+    retrieval_candidates: list[RetrievalCandidateAudit]
     explanation: str = Field(min_length=1)
     not_legal_advice: bool = True
     generated_at: datetime

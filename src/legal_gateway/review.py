@@ -9,8 +9,10 @@ from .models import (
     FindingStatus,
     Obligation,
     Passage,
+    RetrievalCandidateAudit,
     ReviewRequest,
     ReviewResult,
+    SourceDocument,
     SourceKind,
 )
 from .search import hybrid_search, search_passages
@@ -51,7 +53,7 @@ def _compare_obligation(obligation: Obligation, authority_passages: list[Passage
         return Finding(
             obligation_id=obligation.obligation_id,
             status=FindingStatus.INCOMPLETE,
-            reason="No retrieved authority passage contains a matching obligation term.",
+            reason="No retrieved candidate matched both action and object terms.",
         )
 
     return Finding(
@@ -59,7 +61,7 @@ def _compare_obligation(obligation: Obligation, authority_passages: list[Passage
         status=FindingStatus.SUPPORTED,
         authority_passage_ids=[passage.passage_id for passage in matching_passages],
         reason=(
-            "Retrieved authority evidence contains matching obligation terms; "
+            "An in-scope candidate matched both action and object terms; "
             "human review remains required."
         ),
     )
@@ -87,6 +89,53 @@ def _incomplete_explanation() -> str:
     )
 
 
+def _candidate_audits(
+    findings: list[Finding],
+    authority_candidates: list[Passage],
+) -> list[RetrievalCandidateAudit]:
+    """Explain which retrieved candidates did or did not become evidence."""
+    evidence_ids = {
+        passage_id
+        for finding in findings
+        for passage_id in finding.authority_passage_ids
+    }
+    return [
+        RetrievalCandidateAudit(
+            passage_id=passage.passage_id,
+            source_id=passage.source_id,
+            heading=passage.heading,
+            locator=passage.locator,
+            accepted_as_evidence=passage.passage_id in evidence_ids,
+            reason=(
+                "Accepted because it matched both action and object terms for an extracted "
+                "obligation."
+                if passage.passage_id in evidence_ids
+                else "Retrieved candidate only; it did not match both action and object terms "
+                "for an extracted obligation."
+            ),
+        )
+        for passage in authority_candidates
+    ]
+
+
+def _authority_sources(
+    store: SourceStore,
+    evidence_passages: list[Passage],
+) -> list[SourceDocument]:
+    """Return unique source metadata for accepted evidence in stable passage order."""
+    sources: list[SourceDocument] = []
+    seen_ids: set[str] = set()
+    for passage in evidence_passages:
+        if passage.source_id in seen_ids:
+            continue
+        seen_ids.add(passage.source_id)
+        try:
+            sources.append(store.get_source(passage.source_id))
+        except ValueError as error:
+            raise ValueError("accepted evidence references an unknown source") from error
+    return sources
+
+
 def review_document(
     store: SourceStore,
     request: ReviewRequest,
@@ -106,7 +155,7 @@ def review_document(
         SourceKind.SYNTHETIC_POLICY,
     )
     if semantic_index is None:
-        authority_passages = search_passages(
+        authority_candidates = search_passages(
             store,
             query=request.requirement_text,
             jurisdiction=request.jurisdiction,
@@ -114,7 +163,7 @@ def review_document(
             source_kinds=source_kinds,
         )
     else:
-        authority_passages = hybrid_search(
+        authority_candidates = hybrid_search(
             store,
             semantic_index=semantic_index,
             query=request.requirement_text,
@@ -131,8 +180,9 @@ def review_document(
     ):
         raise ValueError("extraction returned a citation outside the contract")
 
-    findings = [_compare_obligation(obligation, authority_passages) for obligation in obligations]
-    evidence_passages = _evidence_passages(findings, authority_passages)
+    findings = [_compare_obligation(obligation, authority_candidates) for obligation in obligations]
+    evidence_passages = _evidence_passages(findings, authority_candidates)
+    candidate_audits = _candidate_audits(findings, authority_candidates)
     if evidence_passages:
         explanation = model.explain_review(obligations, findings, evidence_passages)
     else:
@@ -145,6 +195,8 @@ def review_document(
         obligations=obligations,
         findings=findings,
         authority_passages=evidence_passages,
+        authority_sources=_authority_sources(store, evidence_passages),
+        retrieval_candidates=candidate_audits,
         explanation=explanation,
         generated_at=datetime.now(timezone.utc),
     )

@@ -401,3 +401,23 @@ document-agnostic and preserves the existing two-call design when real evidence 
 This is an evidence-integrity guard, not a legal correctness claim. The deterministic comparison is
 still intentionally conservative and lexical; it does not establish compliance, validity,
 enforceability, breach, or formal admissibility.
+
+## 2026-08-15 - Add a provenance-focused evidence audit panel
+
+### Decision
+
+Return accepted authority passages, their source metadata, and a separate audit record for every
+retrieval candidate. Candidate audit records identify whether a candidate became evidence and why,
+but omit rejected candidate text from the review response.
+
+### Why
+
+The browser needed to show how the system reached a result without making retrieval similarity look
+like legal support. Source authority, URL, version, effective dates, retrieval time, and hashes let
+a human inspect provenance; separate candidate metadata makes the deterministic evidence boundary
+visible.
+
+### Boundary
+
+This improves inspectability, not legal correctness. It does not add uploads, broader jurisdiction,
+automatic legal conclusions, or a general-purpose audit-log service.

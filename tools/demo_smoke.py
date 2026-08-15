@@ -84,6 +84,15 @@ def _run_http(service) -> dict[str, Any]:
         raise RuntimeError("HTTP demo expected the supported case to be supported")
     if incomplete_payload["findings"][0]["status"] != "incomplete":
         raise RuntimeError("HTTP demo expected the unsupported case to be incomplete")
+    if not supported_payload["authority_sources"]:
+        raise RuntimeError("HTTP demo expected source provenance for supported evidence")
+    if incomplete_payload["authority_passages"] or incomplete_payload["authority_sources"]:
+        raise RuntimeError("HTTP demo found evidence for the incomplete case")
+    if any(
+        candidate["accepted_as_evidence"]
+        for candidate in incomplete_payload["retrieval_candidates"]
+    ):
+        raise RuntimeError("HTTP demo accepted a retrieval candidate for the incomplete case")
     if unauthorized.status_code != 401 or unknown_document.status_code != 400:
         raise RuntimeError(
             "HTTP demo refusal checks failed: "
@@ -95,6 +104,8 @@ def _run_http(service) -> dict[str, Any]:
         "supported_citations": supported_payload["findings"][0]["authority_passage_ids"],
         "incomplete_status": incomplete_payload["findings"][0]["status"],
         "incomplete_citations": incomplete_payload["findings"][0]["authority_passage_ids"],
+        "supported_source_count": len(supported_payload["authority_sources"]),
+        "incomplete_candidate_count": len(incomplete_payload["retrieval_candidates"]),
         "unauthorized_status": unauthorized.status_code,
         "unknown_document_status": unknown_document.status_code,
         "not_legal_advice": supported_payload["not_legal_advice"],

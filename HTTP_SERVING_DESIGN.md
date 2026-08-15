@@ -26,6 +26,8 @@ HTTP request
 The browser client is a static view over these endpoints. It does not implement retrieval,
 obligation extraction, comparison, or legal reasoning in JavaScript. It keeps the API key in
 browser memory, sends it in `X-API-Key`, and renders source text with text-safe DOM operations.
+The review response separates accepted authority passages, accepted-source provenance, and
+retrieval-only candidate metadata. Rejected candidate text is not included in the review response.
 
 The HTTP routes do not implement retrieval, comparison, or model calls. MCP and HTTP both call the
 same service methods.
