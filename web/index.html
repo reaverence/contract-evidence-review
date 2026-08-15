@@ -39,6 +39,10 @@
             <option>Enter the API key and load documents</option>
           </select>
 
+          <label for="document-file">Or review your own text/Markdown file</label>
+          <input id="document-file" type="file" accept=".md,.txt,text/markdown,text/plain">
+          <p class="field-help">The browser sends text only. Files are limited to 100 KB, kept in memory for this review, and never added to the authority index.</p>
+
           <label for="as-of">Review date</label>
           <input id="as-of" type="date" value="2026-08-15">
 

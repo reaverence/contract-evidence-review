@@ -442,3 +442,23 @@ different cases.
 The report is a regression signal over synthetic fixtures, not a legal-quality, model-quality, or
 production-readiness score. No LLM judge, provider call, source mutation, or persistent evaluation
 history is added.
+
+## 2026-08-16 - Add a bounded ephemeral text upload
+
+### Decision
+
+Allow the local browser to submit one `.txt` or `.md` document as bounded text to a protected
+`/review-upload` endpoint. The service creates a temporary in-memory source registry containing the
+existing authority records plus the uploaded document, then calls the same `review_document` path.
+
+### Why
+
+The selector-only demo could not show the workflow with a user's own document. A small upload path
+makes the result useful to inspect while preserving the project's read-only and local-only scope.
+
+### Boundary
+
+The server accepts no file path and does not persist, log, embed, or expose the uploaded document as
+authority. The browser and Pydantic model enforce a 100 KB limit, while the service also validates
+UTF-8 size, filename suffix, path characters, and null bytes. PDF/DOCX extraction, accounts,
+multi-document history, and public deployment remain separate decisions.

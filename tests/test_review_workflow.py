@@ -12,6 +12,7 @@ from legal_gateway.models import (
     ReviewRequest,
     SourceDocument,
     SourceKind,
+    UploadedReviewRequest,
 )
 from legal_gateway.review import _compare_obligation
 from legal_gateway.search import search_passages
@@ -184,6 +185,55 @@ def test_review_rejects_wrong_jurisdiction(store: SourceStore) -> None:
                 jurisdiction="PH",
                 as_of=date(2026, 8, 14),
             )
+        )
+
+
+def test_uploaded_review_is_ephemeral_and_not_authority(store: SourceStore) -> None:
+    uploaded_text = "The vendor must report security incidents to the customer."
+    source_id = f"uploaded-{_hash(uploaded_text)[:24]}"
+    obligation = Obligation(
+        obligation_id="uploaded-obligation",
+        subject="vendor",
+        action="report",
+        object="security incidents",
+        source_passage_ids=[f"{source_id}-p1-1"],
+    )
+    service = ReviewService(store, FakeModelClient([obligation]))
+    original_source_ids = {source.source_id for source in store.list_sources()}
+
+    result = service.review_uploaded(
+        UploadedReviewRequest(
+            document_name="my-contract.md",
+            document_text=uploaded_text,
+            requirement_text="report security incidents",
+            jurisdiction="SG",
+            as_of=date(2026, 8, 14),
+        )
+    )
+
+    assert result.request.document_name == "my-contract.md"
+    assert result.findings[0].status is FindingStatus.SUPPORTED
+    assert result.authority_sources[0].source_id == "authority-1"
+    assert result.request.document_id == source_id
+    assert {source.source_id for source in store.list_sources()} == original_source_ids
+
+
+def test_uploaded_review_rejects_paths_and_unsupported_types(store: SourceStore) -> None:
+    service = ReviewService(store, FakeModelClient([]))
+    base_request = {
+        "document_text": "A short document.",
+        "requirement_text": "report security incidents",
+        "jurisdiction": "SG",
+        "as_of": date(2026, 8, 14),
+    }
+
+    with pytest.raises(ValueError, match="path"):
+        service.review_uploaded(
+            UploadedReviewRequest(document_name="folder\\contract.md", **base_request)
+        )
+    with pytest.raises(ValueError, match="only .md and .txt"):
+        service.review_uploaded(
+            UploadedReviewRequest(document_name="contract.pdf", **base_request)
         )
 
 

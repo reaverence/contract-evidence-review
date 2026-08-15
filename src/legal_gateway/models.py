@@ -87,6 +87,17 @@ class ReviewRequest(BaseModel):
     """Input for the first document-versus-requirement workflow."""
 
     document_id: str = Field(min_length=1, max_length=200)
+    document_name: str | None = Field(default=None, max_length=200)
+    requirement_text: str = Field(min_length=1, max_length=2000)
+    jurisdiction: str = Field(min_length=2, max_length=2)
+    as_of: date
+
+
+class UploadedReviewRequest(BaseModel):
+    """Bounded text from one temporary local document upload."""
+
+    document_name: str = Field(min_length=1, max_length=200)
+    document_text: str = Field(min_length=1, max_length=100_000)
     requirement_text: str = Field(min_length=1, max_length=2000)
     jurisdiction: str = Field(min_length=2, max_length=2)
     as_of: date

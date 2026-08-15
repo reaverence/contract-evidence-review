@@ -30,6 +30,8 @@ valuable merely because it produces fluent legal-sounding text.
 - No prediction of court outcomes
 - No autonomous approval, filing, signing, or enforcement action
 - No private client documents in the public repository or hosted demo
+- No PDF/DOCX parsing or server-side storage of user documents; the local demo accepts only bounded
+  `.txt`/`.md` text for one review
 - No unrestricted file paths, URLs, shell commands, browser control, or code execution
 - No multi-tenant platform, billing system, user accounts, or generic agent framework
 - No attempt to mirror a commercial legal database
@@ -283,6 +285,7 @@ The HTTP API is a thin wrapper around the same `service.py` path used by MCP.
 | `POST /review` | main review workflow | protected |
 | `GET /evaluation` | deterministic synthetic regression report | protected |
 | `GET /sources/{source_id}` | metadata and allowed passages | protected |
+| `POST /review-upload` | one bounded `.txt`/`.md` review in memory | protected |
 | `POST /mcp/` | optional Streamable HTTP MCP transport | bearer/API-key protected |
 
 CLI, HTTP API, MCP server, and evaluator must call one core service path. There must not be
@@ -341,7 +344,7 @@ that legal documents are harmless.
 | unauthorized source access | allow-listed source/document IDs; no arbitrary path/URL | authorization tests |
 | document or prompt exfiltration | synthetic corpus, bounded logs, redacted metadata | log inspection and secret scan |
 | secret leakage | environment variables locally; secret manager in deployment; `.env` ignored | gitleaks check |
-| malicious upload | no uploads in MVP; later require size/type limits and scanning | rejected-file tests |
+| malicious upload | extension/path/size checks, ephemeral store, never authority or Chroma | rejected-file and ephemeral-store tests |
 | abusive API use | auth, rate limits, request limits, timeouts | 401/403/429/timeout tests |
 | unsafe MCP exposure | protected HTTP; local stdio; no write tools | real unauthorized/authorized smoke test |
 | dependency/image vulnerability | pinned dependencies, pip-audit, Trivy, small image | CI artifact and reviewed findings |

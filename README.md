@@ -9,13 +9,15 @@ Singapore-scoped and contains synthetic fixtures plus one approved public guidan
 
 ## Current status
 
-- Stages 1–12 complete and checkpointed locally.
+- Stages 1–13 complete and checkpointed locally.
 - Stage 10 evidence handoff guard is complete: semantic/FTS candidates are not shown or sent to
   the explanation model until deterministic checks accept them as evidence.
 - Stage 11 evidence audit panel is complete: the browser separates accepted evidence, source
   provenance, and retrieval-only candidate metadata.
 - Stage 12 evaluation dashboard is complete: the CLI and protected browser route use the same
   deterministic 20-case synthetic regression report.
+- Stage 13 controlled document input is complete: the browser accepts bounded `.txt`/`.md` text,
+  reviews it through the same service path, and discards it after the response.
 - The local browser demo shows obligations, findings, citations, provenance, retrieval audit,
   explanations, and the human-review boundary through the existing HTTP service.
 - Chroma is accepted only for the local demo. It must not be exposed as a public Chroma service.
@@ -65,7 +67,7 @@ The approved PDPC snapshot has a reproducible preparation and ingestion workflow
 .\.venv\Scripts\pip-audit.exe
 ```
 
-The evaluation report covers 20 deterministic synthetic cases across support, evidence gaps,
+The evaluation report covers 30 deterministic synthetic cases across support, evidence gaps,
 scope refusal, retrieval filtering, source safety, and input boundaries. The browser's
 **Regression dashboard** displays the same report by category and case; it does not use an LLM
 judge or claim legal accuracy.
@@ -157,12 +159,15 @@ Open the browser demo at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Enter
 `demo-secret`, click `Load documents`, choose a synthetic contract, and click `Run evidence review`.
 The page displays the extracted obligation, status, reason, cited passage IDs, accepted authority
 evidence text, source provenance, retrieval candidates marked as evidence or retrieval-only, model
-explanation, and the raw structured response. The **Run evaluation** button displays the protected
-deterministic regression report. The API key is kept only in browser memory; the page has no upload,
-account, chat-history, or write feature.
+explanation, and the raw structured response. You can also choose a local `.txt` or `.md` file;
+the browser sends its text to `/review-upload`, where it is used only for that request and never
+added to the authority registry or Chroma. The **Run evaluation** button displays the protected
+deterministic regression report. The API key is kept only in browser memory; there are no accounts,
+chat history, or server-side document writes.
 
 The HTTP routes are documented in [HTTP_SERVING_DESIGN.md](HTTP_SERVING_DESIGN.md). The MCP tools
 are documented in [SERVING_DESIGN.md](SERVING_DESIGN.md).
+
 
 Real-source candidates and their approval gate are documented in [SOURCE_REVIEW.md](SOURCE_REVIEW.md).
 The approved PDPC review record is [SOURCE_REVIEW_DRAFT.md](SOURCE_REVIEW_DRAFT.md), and public

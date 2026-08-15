@@ -11,7 +11,7 @@ production legal service and it must not be used to make an unsupervised legal d
   directory. Arbitrary remote model identifiers are rejected.
 - `trust_remote_code=False` is passed explicitly to the sentence-transformers embedding adapter.
 - SQLite remains the authoritative source registry; Chroma is a derived retrieval index.
-- Only reviewed synthetic fixtures are indexed at this stage.
+- Only reviewed synthetic fixtures and the approved public snapshot are indexed as authority.
 - Runtime databases, indexes, model caches, and audit caches are ignored by Git.
 - Provider credentials are read from environment variables only and are never included in prompts,
   logs, source snapshots, or manifests.
@@ -55,6 +55,7 @@ secret scanner, dependency audit, or deployment review.
 ## Logging status
 
 The current MVP does not log full request bodies, prompts, contract text, secrets, or generated
-content. MCP stdout remains reserved for protocol messages. Request IDs, latency metrics, durable
+content. Uploaded text is held only in an in-memory review store for the request and is not written
+to the source registry or Chroma. MCP stdout remains reserved for protocol messages. Request IDs, latency metrics, durable
 audit events, and production log retention are not implemented yet; they belong to the operations
 and deployment loops.

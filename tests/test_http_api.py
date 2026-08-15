@@ -101,6 +101,37 @@ def test_http_api_protects_routes_and_uses_shared_service() -> None:
     assert review.json()["retrieval_candidates"][0]["accepted_as_evidence"] is True
     assert "text" not in review.json()["retrieval_candidates"][0]
 
+    uploaded_text = "The vendor must report security incidents to the customer."
+    uploaded_source_id = f"uploaded-{_hash(uploaded_text)[:24]}"
+    uploaded_obligation = Obligation(
+        obligation_id="uploaded-obligation",
+        subject="vendor",
+        action="report",
+        object="security incidents",
+        source_passage_ids=[f"{uploaded_source_id}-p1-1"],
+    )
+    upload_service = ReviewService(store, FakeModelClient([uploaded_obligation]))
+    upload_client = TestClient(create_app(upload_service, api_key="demo-secret"))
+    upload_request = {
+        "document_name": "uploaded-contract.txt",
+        "document_text": uploaded_text,
+        "requirement_text": "report security incidents",
+        "jurisdiction": "SG",
+        "as_of": "2026-08-15",
+    }
+    assert upload_client.post("/review-upload", json=upload_request).status_code == 401
+    uploaded_review = upload_client.post(
+        "/review-upload",
+        json=upload_request,
+        headers={"X-API-Key": "demo-secret"},
+    )
+    assert uploaded_review.status_code == 200
+    assert uploaded_review.json()["request"]["document_name"] == "uploaded-contract.txt"
+    assert uploaded_review.json()["findings"][0]["status"] == "supported"
+    assert {item["source_id"] for item in upload_client.get(
+        "/sources", headers={"X-API-Key": "demo-secret"}
+    ).json()} == {"authority-http", "contract-http"}
+
     source = client.get("/sources/authority-http", headers={"X-API-Key": "demo-secret"})
     assert source.status_code == 200
     assert source.json()["source"]["source_id"] == "authority-http"

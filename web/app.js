@@ -5,6 +5,7 @@ const reviewForm = document.querySelector("#review-form");
 const reviewButton = document.querySelector("#review-button");
 const requestMessage = document.querySelector("#request-message");
 const results = document.querySelector("#results");
+const documentFileInput = document.querySelector("#document-file");
 const runEvaluationButton = document.querySelector("#run-evaluation");
 const evaluationMessage = document.querySelector("#evaluation-message");
 
@@ -50,13 +51,17 @@ function clear(element) {
   element.replaceChildren();
 }
 
+function updateReviewButton() {
+  reviewButton.disabled = !documentFileInput.files.length && sourceSelect.disabled;
+}
+
 function renderSources(sources) {
   const contracts = sources.filter((source) => source.source_kind === "synthetic_contract");
   clear(sourceSelect);
   if (!contracts.length) {
     addText(sourceSelect, "option", "No synthetic contracts available");
     sourceSelect.disabled = true;
-    reviewButton.disabled = true;
+    updateReviewButton();
     return;
   }
   contracts.forEach((source) => {
@@ -66,6 +71,7 @@ function renderSources(sources) {
     sourceSelect.appendChild(option);
   });
   sourceSelect.disabled = false;
+  updateReviewButton();
   reviewButton.disabled = false;
   showMessage(`${contracts.length} synthetic document(s) loaded.`, "success");
 }
@@ -183,7 +189,7 @@ function renderEvaluation(report) {
   const summaryCard = document.createElement("article");
   summaryCard.className = `evaluation-card ${report.all_passed ? "evaluation-passed" : "evaluation-failed"}`;
   addText(summaryCard, "h3", `${report.passed}/${report.cases} cases passed`);
-  addText(summaryCard, "p", `Pass rate: ${(report.pass_rate * 100).toFixed(0)}%`, "large-text");
+  addText(summaryCard, "p", `Pass rate: ${(report.pass_rate * 100).toFixed(0)}% across ${report.cases} cases`, "large-text");
   addText(summaryCard, "p", report.disclaimer, "muted");
   summary.appendChild(summaryCard);
 
@@ -251,22 +257,48 @@ reviewForm.addEventListener("submit", async (event) => {
   reviewButton.disabled = true;
   showMessage("Retrieving evidence and running the local review...", "loading");
   try {
-    const payload = await requestJson("/review", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const selectedFile = documentFileInput.files[0];
+    let path = "/review";
+    let body;
+    if (selectedFile) {
+      if (selectedFile.size > 100_000) {
+        throw new Error("The selected file is larger than the 100 KB limit.");
+      }
+      path = "/review-upload";
+      body = JSON.stringify({
+        document_name: selectedFile.name,
+        document_text: await selectedFile.text(),
+        requirement_text: document.querySelector("#requirement").value.trim(),
+        jurisdiction: "SG",
+        as_of: document.querySelector("#as-of").value,
+      });
+    } else {
+      body = JSON.stringify({
         document_id: sourceSelect.value,
         requirement_text: document.querySelector("#requirement").value.trim(),
         jurisdiction: "SG",
         as_of: document.querySelector("#as-of").value,
-      }),
+      });
+    }
+    const payload = await requestJson(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
     });
     renderReview(payload);
-    showMessage("Review complete. Inspect the evidence before making a decision.", "success");
+    const documentLabel = payload.request.document_name || payload.request.document_id;
+    showMessage(`Review complete for ${documentLabel}. Inspect the evidence before making a decision.`, "success");
   } catch (error) {
     showMessage(error.message, "error");
   } finally {
     reviewButton.disabled = false;
+  }
+});
+
+documentFileInput.addEventListener("change", () => {
+  updateReviewButton();
+  if (documentFileInput.files.length) {
+    showMessage(`Using ${documentFileInput.files[0].name} for the next review.`, "success");
   }
 });
 

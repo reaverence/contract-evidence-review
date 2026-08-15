@@ -14,7 +14,14 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .evaluation import build_evaluation_report
-from .models import EvaluationReport, ReviewRequest, ReviewResult, SourceDetails, SourceDocument
+from .models import (
+    EvaluationReport,
+    ReviewRequest,
+    ReviewResult,
+    SourceDetails,
+    SourceDocument,
+    UploadedReviewRequest,
+)
 from .runtime import build_runtime_service
 from .service import ReviewService
 
@@ -89,6 +96,23 @@ def create_app(
             raise HTTPException(
                 status_code=400,
                 detail="invalid review scope or document",
+            ) from error
+        except RuntimeError as error:
+            raise HTTPException(status_code=503, detail="review provider is unavailable") from error
+
+    @app.post(
+        "/review-upload",
+        response_model=ReviewResult,
+        dependencies=[Depends(require_api_key)],
+    )
+    def review_upload(request: UploadedReviewRequest) -> ReviewResult:
+        """Review bounded text without persisting or indexing the uploaded document."""
+        try:
+            return service.review_uploaded(request)
+        except ValueError as error:
+            raise HTTPException(
+                status_code=400,
+                detail="invalid uploaded document or scope",
             ) from error
         except RuntimeError as error:
             raise HTTPException(status_code=503, detail="review provider is unavailable") from error
