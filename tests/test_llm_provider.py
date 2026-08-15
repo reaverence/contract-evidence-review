@@ -102,6 +102,44 @@ def test_provider_adapter_hides_http_error_details() -> None:
     http_client.close()
 
 
+def test_provider_adapter_accepts_bare_obligation_list() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                [
+                                    {
+                                        "obligation_id": "obligation-1",
+                                        "subject": "vendor",
+                                        "action": "report",
+                                        "object": "incidents",
+                                        "source_passage_ids": ["contract-p1"],
+                                    }
+                                ]
+                            )
+                        }
+                    }
+                ]
+            },
+            request=request,
+        )
+
+    http_client = httpx.Client(transport=httpx.MockTransport(handler))
+    adapter = OpenAICompatibleModelClient(
+        OpenAICompatibleSettings("https://provider.test/v1", "test-key", "test-model"),
+        http_client=http_client,
+    )
+
+    obligations = adapter.extract_obligations([_passage()])
+
+    assert obligations[0].obligation_id == "obligation-1"
+    http_client.close()
+
+
 def test_provider_settings_require_environment_configuration(monkeypatch) -> None:
     for name in (
         "LEGAL_GATEWAY_LLM_BASE_URL",

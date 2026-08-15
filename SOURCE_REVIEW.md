@@ -22,7 +22,8 @@ These are candidate sources, not approved corpus entries. Confirm the current ve
 the official page before using either one.
 
 The first working draft for the PDPC candidate is [SOURCE_REVIEW_DRAFT.md](SOURCE_REVIEW_DRAFT.md).
-It is intentionally not an approval record.
+It is now the approved review record for the public educational demo. The unchanged source artifact,
+notice, and generated snapshot are under `data/approved/sources/sg-pdpc-key-concepts-2021/`.
 
 ## Promotion checklist
 

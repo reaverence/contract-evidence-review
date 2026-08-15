@@ -287,3 +287,36 @@ our real adapter in this loop.
 This does not make qwen2.5:3b the permanently best model. We still need a small quality, latency,
 JSON-format, and refusal evaluation before using an LLM with approved legal passages. The provider
 remains opt-in and no legal source text was sent during the smoke test.
+
+## 2026-08-15 - Approve one PDPC source for the public educational demo
+
+### Decision
+
+Add the unchanged PDPC Advisory Guidelines on Key Concepts in the PDPA as the first approved real
+source. Preserve the official PDF, its SHA-256, page locators, attribution notice, and terms link.
+
+### Why
+
+The PDPC Terms and Conditions permit informational and educational use under stated conditions. The
+project is a non-commercial portfolio demo, and the repository now includes the required source
+notice and no-endorsement boundary.
+
+### Boundary
+
+This is a source-use decision for this demo, not a claim of legal correctness or PDPC endorsement.
+The source remains Singapore-scoped, page-level retrieval is citeable, and the model runs locally.
+Any commercial use, hosted source-text processing, or additional jurisdiction needs a separate review.
+
+## 2026-08-15 - Require action-and-object overlap for deterministic support
+
+### Decision
+
+Mark a finding as supported only when a retrieved authority passage contains meaningful terms from
+both the obligation action and object. Ignore generic terms such as `customer`, `vendor`, and
+`organisation` during this comparison.
+
+### Why
+
+The first real Qwen end-to-end run exposed a false positive: an unrelated records obligation matched
+an authority page only through generic or incidental words. The stricter rule prefers `incomplete`
+over an unsupported claim and is covered by a regression test.

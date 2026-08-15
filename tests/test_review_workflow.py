@@ -6,12 +6,14 @@ import pytest
 
 from legal_gateway.llm import FakeModelClient
 from legal_gateway.models import (
+    FindingStatus,
     Obligation,
     Passage,
     ReviewRequest,
     SourceDocument,
     SourceKind,
 )
+from legal_gateway.review import _compare_obligation
 from legal_gateway.search import search_passages
 from legal_gateway.service import ReviewService
 from legal_gateway.sources import SourceStore
@@ -119,3 +121,24 @@ def test_review_rejects_wrong_jurisdiction(store: SourceStore) -> None:
                 as_of=date(2026, 8, 14),
             )
         )
+
+
+def test_comparison_does_not_support_from_generic_terms_only() -> None:
+    obligation = Obligation(
+        obligation_id="obligation-records",
+        subject="vendor",
+        action="keep service records",
+        object="customer",
+        source_passage_ids=["contract-1-p1"],
+    )
+    authority = _passage(
+        "authority-generic-p1",
+        "authority-generic",
+        "1",
+        "The organisation and customer are responsible for protecting personal data.",
+    )
+
+    finding = _compare_obligation(obligation, [authority])
+
+    assert finding.status is FindingStatus.INCOMPLETE
+    assert finding.authority_passage_ids == []

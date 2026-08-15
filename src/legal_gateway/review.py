@@ -17,19 +17,35 @@ from .search import hybrid_search, search_passages
 from .semantic import ChromaSemanticIndex
 from .sources import SourceStore
 
+GENERIC_OBLIGATION_TERMS = {
+    "and",
+    "customer",
+    "must",
+    "organisation",
+    "organization",
+    "the",
+    "vendor",
+}
+
 
 def _normalise_words(value: str) -> set[str]:
     """Return meaningful lowercase words for a conservative deterministic comparison."""
-    return set(re.findall(r"[a-z0-9]{3,}", value.lower()))
+    return {
+        word
+        for word in re.findall(r"[a-z0-9]{3,}", value.lower())
+        if word not in GENERIC_OBLIGATION_TERMS
+    }
 
 
 def _compare_obligation(obligation: Obligation, authority_passages: list[Passage]) -> Finding:
     """Compare obligation wording with retrieved evidence without making a legal conclusion."""
-    obligation_terms = _normalise_words(f"{obligation.action} {obligation.object}")
+    action_terms = _normalise_words(obligation.action)
+    object_terms = _normalise_words(obligation.object)
     matching_passages = [
         passage
         for passage in authority_passages
-        if obligation_terms & _normalise_words(passage.text)
+        if action_terms & _normalise_words(passage.text)
+        and object_terms & _normalise_words(passage.text)
     ]
     if not matching_passages:
         return Finding(

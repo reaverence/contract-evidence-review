@@ -176,7 +176,15 @@ class OpenAICompatibleModelClient:
         )
         try:
             payload = json.loads(content)
-            return [Obligation.model_validate(item) for item in payload["obligations"]]
+            if isinstance(payload, dict):
+                obligation_items = payload["obligations"]
+            elif isinstance(payload, list):
+                obligation_items = payload
+            else:
+                raise TypeError("obligation response must be an object or list")
+            if not isinstance(obligation_items, list):
+                raise TypeError("obligations must be a list")
+            return [Obligation.model_validate(item) for item in obligation_items]
         except (json.JSONDecodeError, KeyError, TypeError, ValidationError) as error:
             raise RuntimeError("LLM provider returned invalid obligation JSON") from error
 

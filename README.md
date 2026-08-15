@@ -40,6 +40,16 @@ Build the optional local semantic index:
   --model-cache-dir data\runtime\embedding-cache
 ```
 
+The approved PDPC snapshot has a reproducible preparation and ingestion workflow in
+[DATA_SOURCES.md](DATA_SOURCES.md). Its retrieval gate can be run with:
+
+```powershell
+.\.venv\Scripts\python.exe tools\evaluate_approved_source.py `
+  --database data\runtime\pdpc-sources.sqlite3 `
+  --index data\runtime\pdpc-chroma `
+  --model-cache-dir data\runtime\pdpc-embedding-cache
+```
+
 ## Run the checks
 
 ```powershell
@@ -93,7 +103,8 @@ The HTTP routes are documented in [HTTP_SERVING_DESIGN.md](HTTP_SERVING_DESIGN.m
 are documented in [SERVING_DESIGN.md](SERVING_DESIGN.md).
 
 Real-source candidates and their approval gate are documented in [SOURCE_REVIEW.md](SOURCE_REVIEW.md).
-The current non-approved working draft is [SOURCE_REVIEW_DRAFT.md](SOURCE_REVIEW_DRAFT.md).
+The approved PDPC review record is [SOURCE_REVIEW_DRAFT.md](SOURCE_REVIEW_DRAFT.md), and public
+attribution is recorded in [SOURCE_NOTICES.md](SOURCE_NOTICES.md).
 
 ## Project map
 

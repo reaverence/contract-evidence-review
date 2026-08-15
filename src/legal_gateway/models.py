@@ -31,6 +31,7 @@ class SourceDocument(BaseModel):
     effective_to: date | None = None
     retrieved_at: datetime
     content_hash: str = Field(min_length=1)
+    snapshot_sha256: str | None = None
     usage_note: str = Field(min_length=1)
 
 

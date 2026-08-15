@@ -152,6 +152,7 @@ def ingest_directory(
                     if source.effective_to
                     else None,
                     "content_hash": source.content_hash,
+                    "snapshot_sha256": source.snapshot_sha256,
                     "passage_count": len(passages),
                     "review_status": review_status,
                     "snapshot_path": str(source_file.relative_to(input_dir)),
