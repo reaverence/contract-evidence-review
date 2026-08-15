@@ -4,15 +4,14 @@ A bounded portfolio prototype for comparing a synthetic contract against version
 scoped evidence. It demonstrates provenance, exact and semantic retrieval, deterministic evidence
 checks, a two-operation model boundary, MCP tools, and a thin HTTP API.
 
-This is not legal advice, a legal research product, or a production service. The current corpus is
-synthetic and Singapore-scoped.
+This is not legal advice, a legal research product, or a production service. The demo corpus is
+Singapore-scoped and contains synthetic fixtures plus one approved public guidance snapshot.
 
 ## Current status
 
-- Stages 1–4B complete and checkpointed locally.
-- Stage 5 baseline evaluation and security regression loop complete.
-- MCP and HTTP review routes require a deliberately configured model provider for real extraction.
-  The local runtime fails clearly until that provider loop is reviewed.
+- Stages 1–6D complete and checkpointed locally.
+- Stage 7 reproducible local demo workflow is complete: the builder creates the SQLite registry and
+  Chroma index, then a smoke script exercises local Qwen, HTTP, and MCP boundaries.
 - Chroma is accepted only for the local demo. It must not be exposed as a public Chroma service.
 
 ## Setup
@@ -82,20 +81,48 @@ The longer local timeout allows for a cold model start. The `ollama` value is on
 compatibility placeholder, not a repository credential.
 `qwen3:4b` remains available for a later quality and latency comparison.
 
+## Run the complete local demo
+
+The one-command demo copies only the allow-listed fixtures and approved PDPC snapshot into an
+ignored runtime directory, ingests four sources, builds Chroma, and runs supported, incomplete,
+authentication-refusal, unknown-document, and MCP authority-scope checks through local Qwen:
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path -LiteralPath 'src').Path
+$env:HF_HUB_OFFLINE = '1'
+$env:TRANSFORMERS_OFFLINE = '1'
+.\.venv\Scripts\python.exe tools\run_demo.py
+```
+
+Use `--rebuild` only when replacing the disposable default runtime:
+
+```powershell
+.\.venv\Scripts\python.exe tools\run_demo.py --rebuild
+```
+
+The first run creates ignored files under `data/runtime/demo/`; it does not modify source
+snapshots or the repository. The demo sends source text only to the local Ollama endpoint.
+
 ## Run the local boundaries
 
 Start the stdio MCP server:
 
 ```powershell
 .\.venv\Scripts\python.exe -m legal_gateway.mcp_server `
-  --database data\runtime\sources.sqlite3
+  --database data\runtime\demo\sources.sqlite3 `
+  --index-dir data\runtime\demo\chroma `
+  --model-cache-dir data\runtime\pdpc-embedding-cache `
+  --llm-provider openai-compatible
 ```
 
 Start the local HTTP server:
 
 ```powershell
 .\.venv\Scripts\python.exe -m legal_gateway.api `
-  --database data\runtime\sources.sqlite3 `
+  --database data\runtime\demo\sources.sqlite3 `
+  --index-dir data\runtime\demo\chroma `
+  --model-cache-dir data\runtime\pdpc-embedding-cache `
+  --llm-provider openai-compatible `
   --api-key demo-secret
 ```
 
@@ -119,11 +146,15 @@ models -> sources/search -> llm/review -> service -> MCP or HTTP
 - `src/legal_gateway/service.py` — shared application path.
 - `src/legal_gateway/mcp_server.py` — local read-only MCP transport.
 - `src/legal_gateway/api.py` — thin read-only HTTP transport.
+- `tools/build_demo_runtime.py` — safe allow-listed runtime builder.
+- `tools/demo_smoke.py` — HTTP and MCP boundary checks.
+- `tools/run_demo.py` — one-command demo entry point.
 - `tools/evaluate.py` — deterministic seed evaluation.
 - `tools/security_check.py` — tracked-file secret and ignore checks.
 
 ## Honest limits
 
-The project does not yet claim legal correctness, production security, complete evaluation coverage,
-real-source authority, provider reliability, rate limiting, HTTPS, durable identity, or deployment
-readiness. Those are separate human-reviewed loops.
+The project does not claim legal correctness, production security, complete evaluation coverage,
+provider reliability, rate limiting, HTTPS, durable identity, or deployment readiness. The approved
+PDPC snapshot is a reviewed source-use decision for this educational demo, not proof that the
+workflow reaches a legal conclusion. Those capabilities remain separate human-reviewed loops.

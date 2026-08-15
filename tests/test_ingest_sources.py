@@ -163,6 +163,7 @@ def test_approved_real_source_records_review_status(tmp_path: Path) -> None:
             "version_label": "candidate",
             "effective_from": "2026-01-01",
             "retrieved_at": "2026-08-15T00:00:00+00:00",
+            "snapshot_sha256": "abc123",
             "usage_note": "Synthetic test only",
         },
         "passages": [
@@ -180,3 +181,6 @@ def test_approved_real_source_records_review_status(tmp_path: Path) -> None:
     entries = ingest_directory(input_dir, tmp_path / "sources.sqlite3", tmp_path / "manifest.json")
 
     assert entries[0]["review_status"] == "approved"
+    connection = sqlite3.connect(tmp_path / "sources.sqlite3")
+    assert SourceStore(connection).get_source("approved-looking-source").snapshot_sha256 == "abc123"
+    connection.close()

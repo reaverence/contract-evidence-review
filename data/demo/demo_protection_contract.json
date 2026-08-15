@@ -1,0 +1,24 @@
+{
+  "source": {
+    "source_id": "synthetic-demo-protection-contract-v1",
+    "title": "Synthetic Data Protection Addendum",
+    "authority": "Synthetic project fixture",
+    "jurisdiction": "SG",
+    "source_url": null,
+    "source_kind": "synthetic_contract",
+    "version_label": "v1",
+    "effective_from": "2026-01-01",
+    "effective_to": null,
+    "retrieved_at": "2026-08-15T00:00:00+00:00",
+    "usage_note": "Synthetic demo contract; not a real agreement and not legal advice."
+  },
+  "passages": [
+    {
+      "passage_id": "synthetic-demo-protection-contract-v1-p1",
+      "source_id": "synthetic-demo-protection-contract-v1",
+      "heading": "Protection of personal data",
+      "locator": "3.1",
+      "text": "The vendor must protect personal data using reasonable security arrangements appropriate to the information it handles."
+    }
+  ]
+}

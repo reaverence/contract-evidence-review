@@ -30,6 +30,7 @@ class SourceStore:
                 effective_to TEXT,
                 retrieved_at TEXT NOT NULL,
                 content_hash TEXT NOT NULL,
+                snapshot_sha256 TEXT,
                 usage_note TEXT NOT NULL
             );
 
@@ -50,6 +51,15 @@ class SourceStore:
             );
             """
         )
+        columns = {
+            row[1]
+            for row in self.connection.execute("PRAGMA table_info(source_documents)")
+        }
+        if "snapshot_sha256" not in columns:
+            self.connection.execute(
+                "ALTER TABLE source_documents ADD COLUMN snapshot_sha256 TEXT"
+            )
+            self.connection.commit()
 
     def add_source(self, source: SourceDocument, passages: list[Passage]) -> None:
         """Insert one source and its passages, rejecting mismatched passage ownership."""
@@ -60,8 +70,9 @@ class SourceStore:
             """
             INSERT INTO source_documents (
                 source_id, title, authority, jurisdiction, source_url, source_kind,
-                version_label, effective_from, effective_to, retrieved_at, content_hash, usage_note
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                version_label, effective_from, effective_to, retrieved_at, content_hash,
+                snapshot_sha256, usage_note
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 source.source_id,
@@ -75,6 +86,7 @@ class SourceStore:
                 source.effective_to.isoformat() if source.effective_to else None,
                 source.retrieved_at.isoformat(),
                 source.content_hash,
+                source.snapshot_sha256,
                 source.usage_note,
             ),
         )
@@ -119,7 +131,7 @@ class SourceStore:
             """
             SELECT source_id, title, authority, jurisdiction, source_url, source_kind,
                    version_label, effective_from, effective_to, retrieved_at, content_hash,
-                   usage_note
+                   snapshot_sha256, usage_note
             FROM source_documents
             WHERE source_id = ?
             """,
@@ -135,7 +147,7 @@ class SourceStore:
             """
             SELECT source_id, title, authority, jurisdiction, source_url, source_kind,
                    version_label, effective_from, effective_to, retrieved_at, content_hash,
-                   usage_note
+                   snapshot_sha256, usage_note
             FROM source_documents
             ORDER BY source_id
             """

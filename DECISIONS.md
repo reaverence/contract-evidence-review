@@ -320,3 +320,23 @@ both the obligation action and object. Ignore generic terms such as `customer`, 
 The first real Qwen end-to-end run exposed a false positive: an unrelated records obligation matched
 an authority page only through generic or incidental words. The stricter rule prefers `incomplete`
 over an unsupported claim and is covered by a regression test.
+
+## 2026-08-15 - Make the local demo reproducible with one safe entry point
+
+### Decision
+
+Use `tools/run_demo.py` to build an ignored runtime from an explicit source allow-list, build the
+local Chroma index, and run HTTP/MCP smoke checks with local Qwen. Replacing the default runtime
+requires an explicit `--rebuild` flag.
+
+### Why
+
+The portfolio demo should be explainable from a fresh checkout: one command should show ingestion,
+semantic retrieval, model extraction, deterministic comparison, explanation, citations, and refusal
+boundaries. An allow-list prevents unrelated files from entering the demo corpus, and the explicit
+rebuild flag prevents accidental runtime replacement.
+
+### Boundary
+
+The runtime remains local-only and read-only. The builder does not accept arbitrary corpus paths,
+upload documents, expose Chroma, or turn the gateway into an autonomous legal agent.
