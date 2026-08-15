@@ -63,7 +63,8 @@ synthetic contract
   -> retrieve allow-listed authority passages
   -> LLM extraction call
   -> typed and deterministic checks
-  -> LLM explanation call
+  -> accepted evidence only
+  -> LLM explanation call when evidence exists
   -> citation/status validation
   -> structured review result
 ```
@@ -89,7 +90,9 @@ operations: obligation extraction and review explanation. An invalid structured 
 repair attempt. After that, the service returns a clear failure or human-review result.
 
 The model cannot choose its own tools, expand the source scope, change jurisdiction, approve a
-contract, or decide that it is finished because its answer sounds confident.
+contract, or decide that it is finished because its answer sounds confident. Search candidates are
+not evidence until the deterministic comparison accepts them; when none pass, the model explanation
+call is skipped and the gateway returns a fixed evidence-gap explanation.
 
 ## Stop rules
 

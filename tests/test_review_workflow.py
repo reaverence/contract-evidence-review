@@ -49,6 +49,17 @@ def _passage(passage_id: str, source_id: str, locator: str, text: str) -> Passag
     )
 
 
+class CandidateIndex:
+    """Return controlled semantic candidates for review-boundary tests."""
+
+    def __init__(self, candidates: list[Passage]) -> None:
+        self.candidates = candidates
+
+    def search(self, **_kwargs: object) -> list[Passage]:
+        """Return candidates without deciding whether they are evidence."""
+        return self.candidates
+
+
 @pytest.fixture
 def store() -> SourceStore:
     source_store = SourceStore(sqlite3.connect(":memory:"))
@@ -66,8 +77,14 @@ def store() -> SourceStore:
         "4",
         "A vendor must report security incidents to the responsible organization.",
     )
+    irrelevant_passage = _passage(
+        "authority-1-p2",
+        authority.source_id,
+        "9",
+        "A vendor may transfer personal data under certification rules.",
+    )
     source_store.add_source(contract, [contract_passage])
-    source_store.add_source(authority, [authority_passage])
+    source_store.add_source(authority, [authority_passage, irrelevant_passage])
     return source_store
 
 
@@ -107,6 +124,42 @@ def test_review_uses_two_model_operations_and_returns_citations(store: SourceSto
     assert model.explanation_calls == 1
     assert result.not_legal_advice is True
     assert result.findings[0].authority_passage_ids == ["authority-1-p1"]
+    assert [passage.passage_id for passage in result.authority_passages] == ["authority-1-p1"]
+
+
+def test_review_does_not_explain_or_return_unmatched_semantic_candidates(
+    store: SourceStore,
+) -> None:
+    obligation = Obligation(
+        obligation_id="obligation-lunar-export",
+        subject="vendor",
+        action="permit",
+        object="lunar sample exports",
+        source_passage_ids=["contract-1-p1"],
+    )
+    irrelevant_candidate = store.get_passages("authority-1")[1]
+    model = FakeModelClient([obligation])
+    service = ReviewService(
+        store,
+        model,
+        semantic_index=CandidateIndex([irrelevant_candidate]),
+    )
+
+    result = service.review(
+        ReviewRequest(
+            document_id="contract-1",
+            requirement_text="lunar sample export permits",
+            jurisdiction="SG",
+            as_of=date(2026, 8, 14),
+        )
+    )
+
+    assert result.findings[0].status is FindingStatus.INCOMPLETE
+    assert result.findings[0].authority_passage_ids == []
+    assert result.authority_passages == []
+    assert model.explanation_calls == 0
+    assert "insufficient" in result.explanation.lower()
+    assert "certification" not in result.explanation.lower()
 
 
 def test_review_rejects_wrong_jurisdiction(store: SourceStore) -> None:

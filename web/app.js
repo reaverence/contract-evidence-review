@@ -103,7 +103,7 @@ function renderPassages(passages) {
   const container = document.querySelector("#passages");
   clear(container);
   if (!passages.length) {
-    addText(container, "p", "No authority passages were retrieved.", "empty-state");
+    addText(container, "p", "No authority passage was accepted as evidence.", "empty-state");
     return;
   }
   passages.forEach((passage) => {

@@ -184,8 +184,9 @@ effective date, hash, usage note, and reason for inclusion.
 3. Record a deterministic baseline for retrieval quality and citation correctness.
 4. Add Chroma semantic search only if the baseline demonstrates an important paraphrase miss.
 5. If semantic search is added, merge and rerank inside `search.py` with an explainable score.
-6. Require an evidence signal before generation and keep metadata attached through the full
-   call chain.
+6. Treat search output as candidate passages, not proof. Apply the deterministic comparison before
+   generation, pass only accepted evidence passages to the explanation call, and keep metadata
+   attached through the full call chain.
 
 SQLite FTS5 is the day-one search path. Chroma is an optional derived persistent vector index,
 not a day-one requirement. This keeps the first vertical slice explainable while preserving a
@@ -198,8 +199,10 @@ The first implementation uses two named model calls, coordinated by `review.py`:
 1. **Extraction call:** read the allow-listed contract passages and return candidate obligations
    with contract passage IDs. The model does not decide whether the obligation is legally
    supported.
-2. **Explanation call:** receive the validated obligations, retrieved authority passages, and
-   metadata, then draft a concise explanation and human-review questions using only that evidence.
+2. **Explanation call:** receive the validated obligations, deterministic findings, and only the
+   authority passages accepted as evidence, then draft a concise explanation and human-review
+   questions using only that evidence. If no passage is accepted, skip this call and return a
+   deterministic evidence-gap explanation.
 
 Python code performs retrieval, schema validation, comparison, citation checks, jurisdiction and
 date checks, and final status assignment around both calls. If a model response fails schema or

@@ -9,9 +9,11 @@ Singapore-scoped and contains synthetic fixtures plus one approved public guidan
 
 ## Current status
 
-- Stages 1–8 complete and checkpointed locally.
-- Stage 9 local browser demo is complete: the UI shows obligations, findings, citations, retrieved
-  passages, explanations, and the human-review boundary through the existing HTTP service.
+- Stages 1–9 complete and checkpointed locally.
+- Stage 10 evidence handoff guard is complete: semantic/FTS candidates are not shown or sent to
+  the explanation model until deterministic checks accept them as evidence.
+- The Stage 9 local browser demo shows obligations, findings, citations, authority evidence used,
+  explanations, and the human-review boundary through the existing HTTP service.
 - Chroma is accepted only for the local demo. It must not be exposed as a public Chroma service.
 
 ## Setup
@@ -144,8 +146,8 @@ Start the local HTTP server:
 
 Open the browser demo at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Enter the local
 `demo-secret`, click `Load documents`, choose a synthetic contract, and click `Run evidence review`.
-The page displays the extracted obligation, status, reason, cited passage IDs, retrieved passage
-text, model explanation, and the raw structured response. The API key is kept only in browser
+The page displays the extracted obligation, status, reason, cited passage IDs, accepted authority
+evidence text, model explanation, and the raw structured response. The API key is kept only in browser
 memory; the page has no upload, account, chat-history, or write feature.
 
 The HTTP routes are documented in [HTTP_SERVING_DESIGN.md](HTTP_SERVING_DESIGN.md). The MCP tools

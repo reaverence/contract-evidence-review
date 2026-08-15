@@ -366,7 +366,7 @@ evaluation before revisiting the default.
 
 Add a plain HTML, CSS, and JavaScript browser client served by FastAPI. It uses the existing
 read-only `/sources` and `/review` endpoints and renders obligations, findings, citations,
-retrieved passages, explanations, and the raw structured response.
+accepted authority evidence, explanations, and the raw structured response.
 
 ### Why
 
@@ -379,3 +379,25 @@ adding a frontend framework or duplicating business logic.
 The page is local-only for the demo, keeps the API key in browser memory, and supports only
 allow-listed synthetic contract selection. It has no uploads, accounts, chat history, writes, or
 legal decision automation.
+
+## 2026-08-15 - Keep retrieval candidates separate from accepted evidence
+
+### Decision
+
+Treat FTS and Chroma results as retrieval candidates only. Run the deterministic obligation
+comparison first, return only passages referenced by a supported finding, and send only those
+passages to the explanation model. If no passage is accepted, skip the explanation model and return
+a fixed evidence-gap explanation.
+
+### Why
+
+Semantic similarity is useful for recall but does not prove that a passage supports an obligation.
+The local browser exposed that distinction: an unrelated PDPC candidate could otherwise be shown as
+retrieved authority and discussed by the model for an incomplete requirement. The new boundary is
+document-agnostic and preserves the existing two-call design when real evidence exists.
+
+### Boundary
+
+This is an evidence-integrity guard, not a legal correctness claim. The deterministic comparison is
+still intentionally conservative and lexical; it does not establish compliance, validity,
+enforceability, breach, or formal admissibility.

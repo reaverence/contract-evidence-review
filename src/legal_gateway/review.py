@@ -65,6 +65,28 @@ def _compare_obligation(obligation: Obligation, authority_passages: list[Passage
     )
 
 
+def _evidence_passages(
+    findings: list[Finding],
+    authority_passages: list[Passage],
+) -> list[Passage]:
+    """Keep only passages explicitly accepted as evidence by a deterministic finding."""
+    evidence_ids = {
+        passage_id
+        for finding in findings
+        for passage_id in finding.authority_passage_ids
+    }
+    return [passage for passage in authority_passages if passage.passage_id in evidence_ids]
+
+
+def _incomplete_explanation() -> str:
+    """Explain an evidence gap without asking a model to interpret unrelated candidates."""
+    return (
+        "No authority passage was accepted as evidence for the extracted obligation. "
+        "The current evidence set is insufficient to validate this requirement. "
+        "Human review remains required."
+    )
+
+
 def review_document(
     store: SourceStore,
     request: ReviewRequest,
@@ -110,7 +132,11 @@ def review_document(
         raise ValueError("extraction returned a citation outside the contract")
 
     findings = [_compare_obligation(obligation, authority_passages) for obligation in obligations]
-    explanation = model.explain_review(obligations, findings, authority_passages)
+    evidence_passages = _evidence_passages(findings, authority_passages)
+    if evidence_passages:
+        explanation = model.explain_review(obligations, findings, evidence_passages)
+    else:
+        explanation = _incomplete_explanation()
     if not explanation.strip():
         raise ValueError("explanation call returned empty output")
 
@@ -118,7 +144,7 @@ def review_document(
         request=request,
         obligations=obligations,
         findings=findings,
-        authority_passages=authority_passages,
+        authority_passages=evidence_passages,
         explanation=explanation,
         generated_at=datetime.now(timezone.utc),
     )
