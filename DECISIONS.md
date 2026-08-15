@@ -268,3 +268,22 @@ the source gate prevents an official URL from silently becoming an approved lega
 The default runtime remains unconfigured until `--llm-provider openai-compatible` is selected with
 local environment settings. Candidate URLs are metadata-only. Real source snapshots, provider
 credentials, new jurisdictions, and deployment remain human-gated.
+
+## 2026-08-15 - Start local provider testing with qwen2.5:3b
+
+### Decision
+
+Use the locally available Ollama model `qwen2.5:3b` for the first real provider smoke test. Keep
+`qwen3:4b` available for a later measured comparison.
+
+### Why
+
+The adapter successfully received `READY` from `qwen2.5:3b`. The first `qwen3:4b` request did not
+finish within the current 30-second timeout, so the smaller model is the only one verified through
+our real adapter in this loop.
+
+### Boundary
+
+This does not make qwen2.5:3b the permanently best model. We still need a small quality, latency,
+JSON-format, and refusal evaluation before using an LLM with approved legal passages. The provider
+remains opt-in and no legal source text was sent during the smoke test.

@@ -21,6 +21,9 @@ Current candidates:
 These are candidate sources, not approved corpus entries. Confirm the current version directly on
 the official page before using either one.
 
+The first working draft for the PDPC candidate is [SOURCE_REVIEW_DRAFT.md](SOURCE_REVIEW_DRAFT.md).
+It is intentionally not an approval record.
+
 ## Promotion checklist
 
 Before a real snapshot enters `tools/ingest_sources.py`, a human reviewer must record:

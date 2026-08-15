@@ -58,6 +58,18 @@ To enable the provider-neutral adapter after setting credentials locally, add
 `LEGAL_GATEWAY_LLM_API_KEY`, and `LEGAL_GATEWAY_LLM_MODEL`. The adapter is mock-tested and does
 not store credentials in the repository.
 
+For the first local Ollama smoke test, the verified model is `qwen2.5:3b`:
+
+```powershell
+$env:LEGAL_GATEWAY_LLM_PROVIDER = 'openai-compatible'
+$env:LEGAL_GATEWAY_LLM_BASE_URL = 'http://localhost:11434/v1'
+$env:LEGAL_GATEWAY_LLM_API_KEY = 'ollama'
+$env:LEGAL_GATEWAY_LLM_MODEL = 'qwen2.5:3b'
+```
+
+The `ollama` value is only the local compatibility placeholder, not a repository credential.
+`qwen3:4b` remains available for a later quality and latency comparison.
+
 ## Run the local boundaries
 
 Start the stdio MCP server:
@@ -79,6 +91,7 @@ The HTTP routes are documented in [HTTP_SERVING_DESIGN.md](HTTP_SERVING_DESIGN.m
 are documented in [SERVING_DESIGN.md](SERVING_DESIGN.md).
 
 Real-source candidates and their approval gate are documented in [SOURCE_REVIEW.md](SOURCE_REVIEW.md).
+The current non-approved working draft is [SOURCE_REVIEW_DRAFT.md](SOURCE_REVIEW_DRAFT.md).
 
 ## Project map
 
