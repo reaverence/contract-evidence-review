@@ -340,3 +340,22 @@ rebuild flag prevents accidental runtime replacement.
 
 The runtime remains local-only and read-only. The builder does not accept arbitrary corpus paths,
 upload documents, expose Chroma, or turn the gateway into an autonomous legal agent.
+
+## 2026-08-15 - Keep qwen2.5:3b as the local demo baseline
+
+### Decision
+
+Keep the installed Ollama model `qwen2.5:3b` as the default for the local demo. Do not switch to a
+larger or newer model based on model names alone.
+
+### Evidence
+
+The same two complete review cases passed with `qwen2.5:3b` and `qwen3:1.7b`. Qwen 2.5 was faster
+on the supported case. `qwen3:4b` returned empty content to the current adapter, and `phi4-mini`
+returned invalid obligation JSON. The detailed measurements are in the Stage 8 loop record.
+
+### Boundary
+
+This is a compatibility and latency decision for a two-case local demo, not a legal-quality or
+general model-capability ranking. A future provider-specific output-format loop needs its own
+evaluation before revisiting the default.

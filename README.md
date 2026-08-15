@@ -103,6 +103,22 @@ Use `--rebuild` only when replacing the disposable default runtime:
 The first run creates ignored files under `data/runtime/demo/`; it does not modify source
 snapshots or the repository. The demo sends source text only to the local Ollama endpoint.
 
+## Compare the installed local models
+
+Run the same supported and incomplete reviews through each installed Ollama model:
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path -LiteralPath 'src').Path
+$env:HF_HUB_OFFLINE = '1'
+$env:TRANSFORMERS_OFFLINE = '1'
+.\.venv\Scripts\python.exe tools\benchmark_local_models.py --timeout-seconds 120
+```
+
+The benchmark measures latency and gateway contract behavior only. It does not measure legal
+quality and does not automatically change the default model. The current result keeps
+`qwen2.5:3b`: it passed both cases, while `qwen3:1.7b` also passed but was slower; `qwen3:4b`
+returned empty content to the adapter and `phi4-mini` returned invalid obligation JSON.
+
 ## Run the local boundaries
 
 Start the stdio MCP server:
@@ -148,6 +164,7 @@ models -> sources/search -> llm/review -> service -> MCP or HTTP
 - `src/legal_gateway/api.py` — thin read-only HTTP transport.
 - `tools/build_demo_runtime.py` — safe allow-listed runtime builder.
 - `tools/demo_smoke.py` — HTTP and MCP boundary checks.
+- `tools/benchmark_local_models.py` — same-case local model comparison.
 - `tools/run_demo.py` — one-command demo entry point.
 - `tools/evaluate.py` — deterministic seed evaluation.
 - `tools/security_check.py` — tracked-file secret and ignore checks.
