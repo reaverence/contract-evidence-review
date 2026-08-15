@@ -65,9 +65,11 @@ $env:LEGAL_GATEWAY_LLM_PROVIDER = 'openai-compatible'
 $env:LEGAL_GATEWAY_LLM_BASE_URL = 'http://localhost:11434/v1'
 $env:LEGAL_GATEWAY_LLM_API_KEY = 'ollama'
 $env:LEGAL_GATEWAY_LLM_MODEL = 'qwen2.5:3b'
+$env:LEGAL_GATEWAY_LLM_TIMEOUT_SECONDS = '90'
 ```
 
-The `ollama` value is only the local compatibility placeholder, not a repository credential.
+The longer local timeout allows for a cold model start. The `ollama` value is only the local
+compatibility placeholder, not a repository credential.
 `qwen3:4b` remains available for a later quality and latency comparison.
 
 ## Run the local boundaries

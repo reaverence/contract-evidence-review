@@ -13,6 +13,7 @@ through the real provider adapter without sending legal text.
 - Limited the first evaluation scope to three named sections and four bounded test cases.
 - Checked the local Ollama model list.
 - Verified `qwen2.5:3b` through the OpenAI-compatible adapter with a harmless `READY` prompt.
+- Used a 90-second local timeout for the smoke test because the model needed a cold-start allowance.
 - Recorded `qwen3:4b` as a later comparison because its first request exceeded the 30-second timeout.
 
 ## Explicitly not done
