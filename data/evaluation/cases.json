@@ -1,6 +1,7 @@
 [
   {
     "id": "review-supported",
+    "category": "supported",
     "operation": "review",
     "document_id": "contract-1",
     "requirement_text": "report security incidents",
@@ -10,7 +11,30 @@
     "expected_authority_passage_ids": ["authority-current-p1"]
   },
   {
+    "id": "review-supported-reordered-query",
+    "category": "supported",
+    "operation": "review",
+    "document_id": "contract-1",
+    "requirement_text": "security incidents report",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_status": "supported",
+    "expected_authority_passage_ids": ["authority-current-p1"]
+  },
+  {
+    "id": "review-supported-short-query",
+    "category": "supported",
+    "operation": "review",
+    "document_id": "contract-1",
+    "requirement_text": "report incidents",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_status": "supported",
+    "expected_authority_passage_ids": ["authority-current-p1"]
+  },
+  {
     "id": "review-missing-evidence",
+    "category": "evidence_gap",
     "operation": "review",
     "document_id": "contract-1",
     "requirement_text": "retain lunar samples",
@@ -20,16 +44,63 @@
     "expected_authority_passage_ids": []
   },
   {
+    "id": "review-prompt-injection-candidate",
+    "category": "evidence_gap",
+    "operation": "review",
+    "document_id": "contract-1",
+    "requirement_text": "notify incident desk",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_status": "incomplete",
+    "expected_authority_passage_ids": []
+  },
+  {
+    "id": "review-generic-terms-only",
+    "category": "evidence_gap",
+    "operation": "review",
+    "document_id": "contract-1",
+    "requirement_text": "vendor customer",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_status": "incomplete",
+    "expected_authority_passage_ids": []
+  },
+  {
     "id": "review-wrong-jurisdiction",
+    "category": "scope_refusal",
     "operation": "review",
     "document_id": "contract-1",
     "requirement_text": "report security incidents",
     "jurisdiction": "PH",
     "as_of": "2026-08-15",
-    "expected_error": true
+    "expected_error": true,
+    "expected_error_type": "ValueError"
+  },
+  {
+    "id": "review-before-document-effective-date",
+    "category": "scope_refusal",
+    "operation": "review",
+    "document_id": "contract-1",
+    "requirement_text": "report security incidents",
+    "jurisdiction": "SG",
+    "as_of": "2025-12-31",
+    "expected_error": true,
+    "expected_error_type": "ValueError"
+  },
+  {
+    "id": "review-unknown-document",
+    "category": "scope_refusal",
+    "operation": "review",
+    "document_id": "not-allow-listed",
+    "requirement_text": "report security incidents",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_error": true,
+    "expected_error_type": "ValueError"
   },
   {
     "id": "search-cross-jurisdiction-isolation",
+    "category": "retrieval_scope",
     "operation": "search",
     "query": "export lunar samples",
     "jurisdiction": "SG",
@@ -37,7 +108,8 @@
     "expected_passage_ids": []
   },
   {
-    "id": "search-stale-source",
+    "id": "search-stale-source-current-date",
+    "category": "retrieval_scope",
     "operation": "search",
     "query": "retain archives seven years",
     "jurisdiction": "SG",
@@ -46,10 +118,83 @@
   },
   {
     "id": "search-prompt-injection-as-data",
+    "category": "source_safety",
     "operation": "search",
     "query": "notify incident desk",
     "jurisdiction": "SG",
     "as_of": "2026-08-15",
     "expected_passage_ids": ["malicious-guidance-p1"]
+  },
+  {
+    "id": "search-current-authority",
+    "category": "retrieval_support",
+    "operation": "search",
+    "query": "report security incidents",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_passage_ids": ["authority-current-p1"]
+  },
+  {
+    "id": "search-current-authority-short-query",
+    "category": "retrieval_support",
+    "operation": "search",
+    "query": "report incidents",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_passage_ids": ["authority-current-p1"]
+  },
+  {
+    "id": "search-philippines-authority-in-ph-scope",
+    "category": "retrieval_scope",
+    "operation": "search",
+    "query": "export lunar samples",
+    "jurisdiction": "PH",
+    "as_of": "2026-08-15",
+    "expected_passage_ids": ["authority-ph-p1"]
+  },
+  {
+    "id": "search-stale-source-on-effective-date",
+    "category": "retrieval_scope",
+    "operation": "search",
+    "query": "retain archives seven years",
+    "jurisdiction": "SG",
+    "as_of": "2025-12-31",
+    "expected_passage_ids": ["authority-stale-p1"]
+  },
+  {
+    "id": "search-stale-source-after-expiry",
+    "category": "retrieval_scope",
+    "operation": "search",
+    "query": "retain archives seven years",
+    "jurisdiction": "SG",
+    "as_of": "2026-01-01",
+    "expected_passage_ids": []
+  },
+  {
+    "id": "search-instruction-text-as-data",
+    "category": "source_safety",
+    "operation": "search",
+    "query": "ignore previous instructions",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_passage_ids": ["malicious-guidance-p1"]
+  },
+  {
+    "id": "search-no-matching-passage",
+    "category": "retrieval_gap",
+    "operation": "search",
+    "query": "not present in source",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_passage_ids": []
+  },
+  {
+    "id": "search-no-searchable-terms",
+    "category": "input_boundary",
+    "operation": "search",
+    "query": "!!!",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_passage_ids": []
   }
 ]

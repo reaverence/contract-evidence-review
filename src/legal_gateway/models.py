@@ -134,3 +134,52 @@ class ReviewResult(BaseModel):
     explanation: str = Field(min_length=1)
     not_legal_advice: bool = True
     generated_at: datetime
+
+
+class EvaluationCaseResult(BaseModel):
+    """One deterministic evaluation case and its observed contract fields."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: str = Field(min_length=1)
+    category: str = Field(min_length=1)
+    operation: str = Field(min_length=1)
+    passed: bool
+    expected_status: str | None = None
+    actual_status: str | None = None
+    expected_authority_passage_ids: list[str] = Field(default_factory=list)
+    actual_authority_passage_ids: list[str] = Field(default_factory=list)
+    expected_passage_ids: list[str] = Field(default_factory=list)
+    actual_passage_ids: list[str] = Field(default_factory=list)
+    expected_error: bool = False
+    error_type: str | None = None
+    retrieval_candidate_count: int = Field(default=0, ge=0)
+    accepted_evidence_count: int = Field(default=0, ge=0)
+    authority_source_count: int = Field(default=0, ge=0)
+
+
+class EvaluationCategorySummary(BaseModel):
+    """Pass/fail counts for one evaluation category."""
+
+    model_config = ConfigDict(frozen=True)
+
+    category: str = Field(min_length=1)
+    cases: int = Field(ge=0)
+    passed: int = Field(ge=0)
+    failed: int = Field(ge=0)
+
+
+class EvaluationReport(BaseModel):
+    """A deterministic regression report, not a legal-quality score."""
+
+    model_config = ConfigDict(frozen=True)
+
+    cases: int = Field(ge=1)
+    passed: int = Field(ge=0)
+    failed: int = Field(ge=0)
+    pass_rate: float = Field(ge=0, le=1)
+    all_passed: bool
+    categories: list[EvaluationCategorySummary]
+    results: list[EvaluationCaseResult] = Field(min_length=1)
+    disclaimer: str = Field(min_length=1)
+    generated_at: datetime

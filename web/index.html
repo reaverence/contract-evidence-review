@@ -48,6 +48,21 @@
           <button id="review-button" class="primary-button" type="submit" disabled>Run evidence review</button>
           <p id="request-message" class="message" role="status"></p>
         </form>
+
+        <section class="evaluation-panel" aria-labelledby="evaluation-heading">
+          <div class="section-heading compact-heading">
+            <div>
+              <p class="eyebrow">EVALUATION</p>
+              <h2 id="evaluation-heading">Regression dashboard</h2>
+            </div>
+          </div>
+          <p class="field-help">Runs deterministic synthetic cases. It does not use an LLM judge or measure legal correctness.</p>
+          <button id="run-evaluation" class="secondary-button evaluation-button" type="button">Run evaluation</button>
+          <p id="evaluation-message" class="message" role="status"></p>
+          <div id="evaluation-summary" class="stack"></div>
+          <div id="evaluation-categories" class="stack"></div>
+          <div id="evaluation-results" class="stack"></div>
+        </section>
       </section>
 
       <section id="results" class="results-column" hidden aria-live="polite">

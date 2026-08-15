@@ -62,6 +62,8 @@ input:focus, select:focus, textarea:focus { outline: 3px solid #dce5ff; border-c
 .inline-control input { min-width: 0; }
 .field-help, .muted, .citation-id, footer { color: var(--muted); font-size: .78rem; }
 .field-help { margin: 7px 0 0; }
+.evaluation-panel { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+.evaluation-button { width: 100%; }
 
 button { border: 0; border-radius: 10px; padding: 11px 14px; font: inherit; font-weight: 750; cursor: pointer; }
 button:disabled { cursor: wait; opacity: .55; }
@@ -91,6 +93,10 @@ button:disabled { cursor: wait; opacity: .55; }
 .citation-id { margin-bottom: 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; word-break: break-word; }
 .empty-state { margin-bottom: 0; color: var(--muted); }
 .audit-help { margin: -4px 0 16px; }
+.evaluation-card, .evaluation-category, .evaluation-case { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fbfcfe; }
+.evaluation-passed { border-color: #b9e1c9; background: var(--green-bg); }
+.evaluation-failed { border-color: #efc0c0; background: var(--red-bg); }
+.evaluation-category { background: #f8fafc; }
 .explanation { white-space: pre-wrap; }
 details { border-top: 1px solid var(--line); padding-top: 14px; }
 summary { color: var(--accent-dark); cursor: pointer; font-weight: 700; }

@@ -70,12 +70,21 @@ def test_http_api_protects_routes_and_uses_shared_service() -> None:
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
 
+    evaluation_unauthorized = client.get("/evaluation")
+    assert evaluation_unauthorized.status_code == 401
+    evaluation = client.get("/evaluation", headers={"X-API-Key": "demo-secret"})
+    assert evaluation.status_code == 200
+    assert evaluation.json()["cases"] == 20
+    assert evaluation.json()["all_passed"] is True
+    assert evaluation.json()["pass_rate"] == 1.0
+
     home = client.get("/", follow_redirects=False)
     assert home.status_code == 307
     assert home.headers["location"] == "/ui/"
     ui = client.get("/ui/")
     assert ui.status_code == 200
     assert "Evidence Review Gateway" in ui.text
+    assert "Regression dashboard" in ui.text
 
     request = {
         "document_id": "contract-http",

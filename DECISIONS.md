@@ -421,3 +421,24 @@ visible.
 
 This improves inspectability, not legal correctness. It does not add uploads, broader jurisdiction,
 automatic legal conclusions, or a general-purpose audit-log service.
+
+## 2026-08-16 - Use one deterministic evaluation report for CLI and browser
+
+### Decision
+
+Move the synthetic evaluator into `legal_gateway.evaluation` and use the same report builder from
+the CLI, protected `/evaluation` route, and browser dashboard. Expand the seed set to 20 cases and
+report category-level pass/fail counts plus review evidence-boundary counts.
+
+### Why
+
+The project needed measurable regression evidence before adding document uploads. A fresh in-memory
+corpus and fake model make failures attributable to retrieval, scope, comparison, or API behavior
+instead of provider drift. The shared report prevents the command line and browser from measuring
+different cases.
+
+### Boundary
+
+The report is a regression signal over synthetic fixtures, not a legal-quality, model-quality, or
+production-readiness score. No LLM judge, provider call, source mutation, or persistent evaluation
+history is added.

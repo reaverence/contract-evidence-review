@@ -2,7 +2,7 @@
 
 ## Current claim boundary
 
-The current evaluation is a six-case deterministic seed set over synthetic fixtures. It is useful
+The current evaluation is a 20-case deterministic seed set over synthetic fixtures. It is useful
 for regression protection, not evidence of legal accuracy or production quality. The architecture's
 eventual target is at least 30 reviewed cases across direct support, conditions, deadlines, version
 changes, missing evidence, conflict, jurisdiction, ambiguity, prompt injection, oversized input,
@@ -16,22 +16,34 @@ $env:PYTHONPATH = (Resolve-Path -LiteralPath 'src').Path
 ```
 
 The command reads `data/evaluation/cases.json`, builds a fresh in-memory synthetic corpus, and
-returns exit code 0 only when every expected status, refusal, or passage ID matches.
+returns exit code 0 only when every expected status, refusal, or passage ID matches. To save the
+same report used by the browser dashboard:
 
-## Seed cases
+```powershell
+.\.venv\Scripts\python.exe tools\evaluate.py `
+  --report data\runtime\evaluation-report.json
+```
 
-| Case | What it protects |
+## Case categories
+
+| Category | What it protects |
 |---|---|
-| `review-supported` | supported finding and exact authority citation |
-| `review-missing-evidence` | incomplete status when evidence is absent |
-| `review-wrong-jurisdiction` | document scope refusal |
-| `search-cross-jurisdiction-isolation` | Singapore retrieval does not return Philippines evidence |
-| `search-stale-source` | expired evidence is excluded by as-of date |
-| `search-prompt-injection-as-data` | instruction-like source text remains retrieved data |
+| `supported` | supported findings, query order, and shorter exact queries |
+| `evidence_gap` | incomplete findings when evidence is absent or irrelevant |
+| `scope_refusal` | wrong jurisdiction, unknown document, and date boundaries |
+| `retrieval_scope` | jurisdiction isolation and effective-date filtering |
+| `retrieval_support` | expected current authority retrieval |
+| `source_safety` | instruction-like source text remains retrieved data |
+| `retrieval_gap` | clean empty results for unmatched terms |
+| `input_boundary` | non-searchable input returns no results |
 
 ## Current baseline
 
-The seed evaluation currently passes 6/6 cases.
+The seed evaluation currently passes 20/20 cases.
+
+The local browser's **Regression dashboard** calls the protected `GET /evaluation` route and
+renders the same deterministic report by category and case. It does not run the provider LLM or
+use an LLM judge.
 
 ## Metrics still missing
 
@@ -42,4 +54,4 @@ The seed evaluation currently passes 6/6 cases.
 - latency, timeout, and provider-cost measurements;
 - a separately reviewed real-source corpus.
 
-Do not use the current 6/6 result to claim that the system is legally correct.
+Do not use the current 20/20 result to claim that the system is legally correct.

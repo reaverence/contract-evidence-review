@@ -107,6 +107,7 @@ simple.
 | Application service | `src/legal_gateway/service.py` | validated request | final result | orchestration error |
 | HTTP API | `src/legal_gateway/api.py` | HTTP request | JSON response | auth, timeout, rate, serialization |
 | Browser client | `web/index.html`, `web/app.js`, `web/styles.css` | local user input | readable review view | rendering or API error |
+| Evaluation | `src/legal_gateway/evaluation.py` | synthetic case file | typed regression report | fixture or contract drift |
 | MCP transport | `src/legal_gateway/mcp_server.py` | MCP call | structured tool result | protocol/auth error |
 | CLI tools | `tools/*.py` | command arguments | artifacts and exit code | resumability/operator error |
 | Code map | `tools/code_map.py` | Python source tree | static Markdown inventory | incomplete or stale explanation |
@@ -280,11 +281,16 @@ The HTTP API is a thin wrapper around the same `service.py` path used by MCP.
 | `GET /health` | process and dependency readiness | local or protected |
 | `GET /metrics` | counts, refusals, errors, latency | protected |
 | `POST /review` | main review workflow | protected |
+| `GET /evaluation` | deterministic synthetic regression report | protected |
 | `GET /sources/{source_id}` | metadata and allowed passages | protected |
 | `POST /mcp/` | optional Streamable HTTP MCP transport | bearer/API-key protected |
 
 CLI, HTTP API, MCP server, and evaluator must call one core service path. There must not be
 four subtly different retrieval systems.
+
+The evaluation dashboard is intentionally a separate deterministic path: it creates a fresh
+synthetic corpus and fake model so the report measures expected gateway behavior without provider
+latency, model drift, or an LLM judge. It must never be presented as a legal-accuracy score.
 
 ## 9. Tools and software
 

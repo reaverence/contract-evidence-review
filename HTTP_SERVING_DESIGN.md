@@ -7,6 +7,7 @@
 | `GET` | `/` and `/ui/` | local page | Browser client for the read-only demo |
 | `GET` | `/health` | public | Minimal process health only |
 | `POST` | `/review` | API key when configured | Shared document review workflow |
+| `GET` | `/evaluation` | API key when configured | Deterministic synthetic regression report |
 | `GET` | `/sources` | API key when configured | Metadata for the synthetic-document selector |
 | `GET` | `/sources/{source_id}` | API key when configured | One allow-listed source and its passages |
 
@@ -28,6 +29,8 @@ obligation extraction, comparison, or legal reasoning in JavaScript. It keeps th
 browser memory, sends it in `X-API-Key`, and renders source text with text-safe DOM operations.
 The review response separates accepted authority passages, accepted-source provenance, and
 retrieval-only candidate metadata. Rejected candidate text is not included in the review response.
+The evaluation response is built from a fresh in-memory synthetic corpus and a fake model; it does
+not call the configured provider or judge legal quality.
 
 The HTTP routes do not implement retrieval, comparison, or model calls. MCP and HTTP both call the
 same service methods.

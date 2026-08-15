@@ -13,12 +13,16 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from .models import ReviewRequest, ReviewResult, SourceDetails, SourceDocument
+from .evaluation import build_evaluation_report
+from .models import EvaluationReport, ReviewRequest, ReviewResult, SourceDetails, SourceDocument
 from .runtime import build_runtime_service
 from .service import ReviewService
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 WEB_DIR = Path(__file__).resolve().parents[2] / "web"
+DEFAULT_EVALUATION_CASES = (
+    Path(__file__).resolve().parents[2] / "data" / "evaluation" / "cases.json"
+)
 
 
 def _api_key_dependency(api_key: str | None):
@@ -39,9 +43,14 @@ def _api_key_dependency(api_key: str | None):
     return require_api_key
 
 
-def create_app(service: ReviewService, api_key: str | None = None) -> FastAPI:
+def create_app(
+    service: ReviewService,
+    api_key: str | None = None,
+    evaluation_cases_path: Path | None = None,
+) -> FastAPI:
     """Create the HTTP app around an already-configured service."""
     require_api_key = _api_key_dependency(api_key)
+    cases_path = evaluation_cases_path or DEFAULT_EVALUATION_CASES
     app = FastAPI(
         title="Legal Evidence Obligations Gateway",
         version="0.1.0",
@@ -58,6 +67,18 @@ def create_app(service: ReviewService, api_key: str | None = None) -> FastAPI:
     def health() -> dict[str, object]:
         """Return a minimal process health response without source content."""
         return {"status": "ok", "service": "legal-evidence-obligations-gateway"}
+
+    @app.get(
+        "/evaluation",
+        response_model=EvaluationReport,
+        dependencies=[Depends(require_api_key)],
+    )
+    def evaluation() -> EvaluationReport:
+        """Return the deterministic synthetic regression report."""
+        try:
+            return build_evaluation_report(cases_path)
+        except (OSError, ValueError, KeyError) as error:
+            raise HTTPException(status_code=500, detail="evaluation report unavailable") from error
 
     @app.post("/review", response_model=ReviewResult, dependencies=[Depends(require_api_key)])
     def review(request: ReviewRequest) -> ReviewResult:

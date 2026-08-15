@@ -5,6 +5,8 @@ const reviewForm = document.querySelector("#review-form");
 const reviewButton = document.querySelector("#review-button");
 const requestMessage = document.querySelector("#request-message");
 const results = document.querySelector("#results");
+const runEvaluationButton = document.querySelector("#run-evaluation");
+const evaluationMessage = document.querySelector("#evaluation-message");
 
 function apiHeaders() {
   const key = apiKeyInput.value.trim();
@@ -14,6 +16,11 @@ function apiHeaders() {
 function showMessage(message, kind = "") {
   requestMessage.textContent = message;
   requestMessage.className = `message ${kind}`;
+}
+
+function showEvaluationMessage(message, kind = "") {
+  evaluationMessage.textContent = message;
+  evaluationMessage.className = `message ${kind}`;
 }
 
 async function requestJson(path, options = {}) {
@@ -165,6 +172,46 @@ function renderRetrievalAudit(candidates) {
   });
 }
 
+function renderEvaluation(report) {
+  const summary = document.querySelector("#evaluation-summary");
+  const categories = document.querySelector("#evaluation-categories");
+  const cases = document.querySelector("#evaluation-results");
+  clear(summary);
+  clear(categories);
+  clear(cases);
+
+  const summaryCard = document.createElement("article");
+  summaryCard.className = `evaluation-card ${report.all_passed ? "evaluation-passed" : "evaluation-failed"}`;
+  addText(summaryCard, "h3", `${report.passed}/${report.cases} cases passed`);
+  addText(summaryCard, "p", `Pass rate: ${(report.pass_rate * 100).toFixed(0)}%`, "large-text");
+  addText(summaryCard, "p", report.disclaimer, "muted");
+  summary.appendChild(summaryCard);
+
+  report.categories.forEach((category) => {
+    const card = document.createElement("article");
+    card.className = "evaluation-category";
+    addText(card, "h3", category.category.replaceAll("_", " "));
+    addText(card, "p", `${category.passed}/${category.cases} passed Â· ${category.failed} failed`, "muted");
+    categories.appendChild(card);
+  });
+
+  report.results.forEach((result) => {
+    const card = document.createElement("article");
+    card.className = `evaluation-case ${result.passed ? "evaluation-passed" : "evaluation-failed"}`;
+    addText(card, "h3", `${result.passed ? "PASS" : "FAIL"} Â· ${result.id}`);
+    addText(card, "p", `${result.category.replaceAll("_", " ")} Â· ${result.operation}`, "muted");
+    if (result.operation === "review") {
+      addText(card, "p", `Expected status: ${result.expected_status || "error"} Â· Actual: ${result.actual_status || result.error_type || "none"}`);
+      addText(card, "p", `Expected citations: ${result.expected_authority_passage_ids.join(", ") || "none"} Â· Actual: ${result.actual_authority_passage_ids.join(", ") || "none"}`, "citation-id");
+      addText(card, "p", `Candidates: ${result.retrieval_candidate_count} Â· Accepted evidence: ${result.accepted_evidence_count} Â· Sources: ${result.authority_source_count}`, "muted");
+    } else {
+      addText(card, "p", `Expected passages: ${result.expected_passage_ids.join(", ") || "none"} Â· Actual: ${result.actual_passage_ids.join(", ") || "none"}`, "citation-id");
+    }
+    if (result.expected_error) addText(card, "p", `Expected refusal; observed: ${result.error_type || "no error"}`, "muted");
+    cases.appendChild(card);
+  });
+}
+
 function renderReview(payload) {
   const firstFinding = payload.findings[0];
   const status = firstFinding ? firstFinding.status : "human_review_required";
@@ -220,5 +267,22 @@ reviewForm.addEventListener("submit", async (event) => {
     showMessage(error.message, "error");
   } finally {
     reviewButton.disabled = false;
+  }
+});
+
+runEvaluationButton.addEventListener("click", async () => {
+  if (!apiKeyInput.value.trim()) {
+    showEvaluationMessage("Enter the local API key first.", "error");
+    return;
+  }
+  runEvaluationButton.disabled = true;
+  showEvaluationMessage("Running deterministic evaluation cases...", "loading");
+  try {
+    renderEvaluation(await requestJson("/evaluation"));
+    showEvaluationMessage("Evaluation complete.", "success");
+  } catch (error) {
+    showEvaluationMessage(error.message, "error");
+  } finally {
+    runEvaluationButton.disabled = false;
   }
 });

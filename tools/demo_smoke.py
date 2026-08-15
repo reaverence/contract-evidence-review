@@ -60,6 +60,7 @@ def _run_http(service) -> dict[str, Any]:
         json=_review_body("lunar sample export permits"),
         headers={"X-API-Key": "demo-secret"},
     )
+    evaluation = client.get("/evaluation", headers={"X-API-Key": "demo-secret"})
     unauthorized = client.post(
         "/review",
         json=_review_body("reasonable security arrangements to protect personal data"),
@@ -72,14 +73,20 @@ def _run_http(service) -> dict[str, Any]:
         },
         headers={"X-API-Key": "demo-secret"},
     )
-    if health.status_code != 200 or supported.status_code != 200 or incomplete.status_code != 200:
+    if (
+        health.status_code != 200
+        or supported.status_code != 200
+        or incomplete.status_code != 200
+        or evaluation.status_code != 200
+    ):
         raise RuntimeError(
             "HTTP demo failed: "
             f"health={health.status_code}, supported={supported.status_code}, "
-            f"incomplete={incomplete.status_code}"
+            f"incomplete={incomplete.status_code}, evaluation={evaluation.status_code}"
         )
     supported_payload = supported.json()
     incomplete_payload = incomplete.json()
+    evaluation_payload = evaluation.json()
     if supported_payload["findings"][0]["status"] != "supported":
         raise RuntimeError("HTTP demo expected the supported case to be supported")
     if incomplete_payload["findings"][0]["status"] != "incomplete":
@@ -93,6 +100,8 @@ def _run_http(service) -> dict[str, Any]:
         for candidate in incomplete_payload["retrieval_candidates"]
     ):
         raise RuntimeError("HTTP demo accepted a retrieval candidate for the incomplete case")
+    if evaluation_payload["cases"] != 20 or not evaluation_payload["all_passed"]:
+        raise RuntimeError("HTTP demo evaluation report did not pass all 20 cases")
     if unauthorized.status_code != 401 or unknown_document.status_code != 400:
         raise RuntimeError(
             "HTTP demo refusal checks failed: "
@@ -106,6 +115,8 @@ def _run_http(service) -> dict[str, Any]:
         "incomplete_citations": incomplete_payload["findings"][0]["authority_passage_ids"],
         "supported_source_count": len(supported_payload["authority_sources"]),
         "incomplete_candidate_count": len(incomplete_payload["retrieval_candidates"]),
+        "evaluation_cases": evaluation_payload["cases"],
+        "evaluation_passed": evaluation_payload["passed"],
         "unauthorized_status": unauthorized.status_code,
         "unknown_document_status": unknown_document.status_code,
         "not_legal_advice": supported_payload["not_legal_advice"],
