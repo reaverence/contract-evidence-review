@@ -359,3 +359,23 @@ returned invalid obligation JSON. The detailed measurements are in the Stage 8 l
 This is a compatibility and latency decision for a two-case local demo, not a legal-quality or
 general model-capability ranking. A future provider-specific output-format loop needs its own
 evaluation before revisiting the default.
+
+## 2026-08-15 - Add a thin browser client over the existing API
+
+### Decision
+
+Add a plain HTML, CSS, and JavaScript browser client served by FastAPI. It uses the existing
+read-only `/sources` and `/review` endpoints and renders obligations, findings, citations,
+retrieved passages, explanations, and the raw structured response.
+
+### Why
+
+The backend was usable through JSON, but a person could not easily inspect the evidence and decide
+whether the result made sense. A small browser view makes the actual RAG output visible without
+adding a frontend framework or duplicating business logic.
+
+### Boundary
+
+The page is local-only for the demo, keeps the API key in browser memory, and supports only
+allow-listed synthetic contract selection. It has no uploads, accounts, chat history, writes, or
+legal decision automation.

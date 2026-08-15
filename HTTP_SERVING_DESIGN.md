@@ -4,8 +4,10 @@
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
+| `GET` | `/` and `/ui/` | local page | Browser client for the read-only demo |
 | `GET` | `/health` | public | Minimal process health only |
 | `POST` | `/review` | API key when configured | Shared document review workflow |
+| `GET` | `/sources` | API key when configured | Metadata for the synthetic-document selector |
 | `GET` | `/sources/{source_id}` | API key when configured | One allow-listed source and its passages |
 
 The first HTTP loop intentionally omits uploads, writes, arbitrary paths, metrics, and deployment
@@ -21,13 +23,19 @@ HTTP request
   -> typed JSON response
 ```
 
+The browser client is a static view over these endpoints. It does not implement retrieval,
+obligation extraction, comparison, or legal reasoning in JavaScript. It keeps the API key in
+browser memory, sends it in `X-API-Key`, and renders source text with text-safe DOM operations.
+
 The HTTP routes do not implement retrieval, comparison, or model calls. MCP and HTTP both call the
 same service methods.
 
 ## Security boundary
 
 - `X-API-Key` protects review and source routes when an API key is configured;
+- `/sources` returns metadata only; the browser uses it to populate the synthetic-document selector;
 - the process refuses to bind off localhost without an API key;
+- the browser client has no upload, write, account, or chat-history feature;
 - health returns no source content;
 - source IDs and request bodies are bounded by typed contracts;
 - review failures return safe status messages rather than raw exception details;

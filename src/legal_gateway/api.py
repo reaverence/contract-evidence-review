@@ -10,12 +10,15 @@ from typing import Annotated
 
 import uvicorn
 from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
-from .models import ReviewRequest, ReviewResult, SourceDetails
+from .models import ReviewRequest, ReviewResult, SourceDetails, SourceDocument
 from .runtime import build_runtime_service
 from .service import ReviewService
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+WEB_DIR = Path(__file__).resolve().parents[2] / "web"
 
 
 def _api_key_dependency(api_key: str | None):
@@ -44,6 +47,12 @@ def create_app(service: ReviewService, api_key: str | None = None) -> FastAPI:
         version="0.1.0",
         description="Read-only evidence retrieval and review; not legal advice.",
     )
+    app.mount("/ui", StaticFiles(directory=WEB_DIR, html=True), name="ui")
+
+    @app.get("/", include_in_schema=False)
+    def home() -> RedirectResponse:
+        """Open the local browser client without exposing source data."""
+        return RedirectResponse(url="/ui/")
 
     @app.get("/health")
     def health() -> dict[str, object]:
@@ -62,6 +71,15 @@ def create_app(service: ReviewService, api_key: str | None = None) -> FastAPI:
             ) from error
         except RuntimeError as error:
             raise HTTPException(status_code=503, detail="review provider is unavailable") from error
+
+    @app.get(
+        "/sources",
+        response_model=list[SourceDocument],
+        dependencies=[Depends(require_api_key)],
+    )
+    def source_list() -> list[SourceDocument]:
+        """Return metadata for the allow-listed source selector."""
+        return service.store.list_sources()
 
     @app.get(
         "/sources/{source_id}",

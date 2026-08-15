@@ -9,9 +9,9 @@ Singapore-scoped and contains synthetic fixtures plus one approved public guidan
 
 ## Current status
 
-- Stages 1–6D complete and checkpointed locally.
-- Stage 7 reproducible local demo workflow is complete: the builder creates the SQLite registry and
-  Chroma index, then a smoke script exercises local Qwen, HTTP, and MCP boundaries.
+- Stages 1–8 complete and checkpointed locally.
+- Stage 9 local browser demo is complete: the UI shows obligations, findings, citations, retrieved
+  passages, explanations, and the human-review boundary through the existing HTTP service.
 - Chroma is accepted only for the local demo. It must not be exposed as a public Chroma service.
 
 ## Setup
@@ -142,6 +142,12 @@ Start the local HTTP server:
   --api-key demo-secret
 ```
 
+Open the browser demo at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Enter the local
+`demo-secret`, click `Load documents`, choose a synthetic contract, and click `Run evidence review`.
+The page displays the extracted obligation, status, reason, cited passage IDs, retrieved passage
+text, model explanation, and the raw structured response. The API key is kept only in browser
+memory; the page has no upload, account, chat-history, or write feature.
+
 The HTTP routes are documented in [HTTP_SERVING_DESIGN.md](HTTP_SERVING_DESIGN.md). The MCP tools
 are documented in [SERVING_DESIGN.md](SERVING_DESIGN.md).
 
@@ -162,6 +168,7 @@ models -> sources/search -> llm/review -> service -> MCP or HTTP
 - `src/legal_gateway/service.py` — shared application path.
 - `src/legal_gateway/mcp_server.py` — local read-only MCP transport.
 - `src/legal_gateway/api.py` — thin read-only HTTP transport.
+- `web/index.html`, `web/app.js`, `web/styles.css` — thin local browser client.
 - `tools/build_demo_runtime.py` — safe allow-listed runtime builder.
 - `tools/demo_smoke.py` — HTTP and MCP boundary checks.
 - `tools/benchmark_local_models.py` — same-case local model comparison.

@@ -1,0 +1,174 @@
+const apiKeyInput = document.querySelector("#api-key");
+const loadSourcesButton = document.querySelector("#load-sources");
+const sourceSelect = document.querySelector("#source-id");
+const reviewForm = document.querySelector("#review-form");
+const reviewButton = document.querySelector("#review-button");
+const requestMessage = document.querySelector("#request-message");
+const results = document.querySelector("#results");
+
+function apiHeaders() {
+  const key = apiKeyInput.value.trim();
+  return key ? { "X-API-Key": key } : {};
+}
+
+function showMessage(message, kind = "") {
+  requestMessage.textContent = message;
+  requestMessage.className = `message ${kind}`;
+}
+
+async function requestJson(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      ...apiHeaders(),
+      ...(options.headers || {}),
+    },
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(payload.detail || `Request failed with status ${response.status}`);
+  }
+  return payload;
+}
+
+function addText(parent, tag, text, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text || "";
+  if (className) element.className = className;
+  parent.appendChild(element);
+  return element;
+}
+
+function clear(element) {
+  element.replaceChildren();
+}
+
+function renderSources(sources) {
+  const contracts = sources.filter((source) => source.source_kind === "synthetic_contract");
+  clear(sourceSelect);
+  if (!contracts.length) {
+    addText(sourceSelect, "option", "No synthetic contracts available");
+    sourceSelect.disabled = true;
+    reviewButton.disabled = true;
+    return;
+  }
+  contracts.forEach((source) => {
+    const option = document.createElement("option");
+    option.value = source.source_id;
+    option.textContent = `${source.title} · ${source.version_label}`;
+    sourceSelect.appendChild(option);
+  });
+  sourceSelect.disabled = false;
+  reviewButton.disabled = false;
+  showMessage(`${contracts.length} synthetic document(s) loaded.`, "success");
+}
+
+function renderObligations(obligations) {
+  const container = document.querySelector("#obligations");
+  clear(container);
+  if (!obligations.length) {
+    addText(container, "p", "No obligations were extracted.", "empty-state");
+    return;
+  }
+  obligations.forEach((obligation, index) => {
+    const card = document.createElement("article");
+    card.className = "evidence-card";
+    addText(card, "h3", `Obligation ${index + 1}`);
+    addText(card, "p", `${obligation.subject} must ${obligation.action} ${obligation.object}.`, "large-text");
+    if (obligation.condition) addText(card, "p", `Condition: ${obligation.condition}`, "muted");
+    if (obligation.deadline) addText(card, "p", `Deadline: ${obligation.deadline}`, "muted");
+    addText(card, "p", `Contract passage: ${obligation.source_passage_ids.join(", ")}`, "citation-id");
+    container.appendChild(card);
+  });
+}
+
+function renderFindings(findings) {
+  const container = document.querySelector("#findings");
+  clear(container);
+  findings.forEach((finding) => {
+    const card = document.createElement("article");
+    card.className = `finding-card finding-${finding.status}`;
+    addText(card, "h3", finding.status.replaceAll("_", " ").toUpperCase());
+    addText(card, "p", finding.reason);
+    if (finding.authority_passage_ids.length) {
+      addText(card, "p", `Authority passages: ${finding.authority_passage_ids.join(", ")}`, "citation-id");
+    } else {
+      addText(card, "p", "No authority passage was cited.", "muted");
+    }
+    container.appendChild(card);
+  });
+}
+
+function renderPassages(passages) {
+  const container = document.querySelector("#passages");
+  clear(container);
+  if (!passages.length) {
+    addText(container, "p", "No authority passages were retrieved.", "empty-state");
+    return;
+  }
+  passages.forEach((passage) => {
+    const card = document.createElement("article");
+    card.className = "passage-card";
+    addText(card, "h3", passage.heading);
+    addText(card, "p", `${passage.source_id} · ${passage.locator}`, "citation-id");
+    addText(card, "p", passage.text, "passage-text");
+    addText(card, "p", `Passage ID: ${passage.passage_id}`, "muted");
+    container.appendChild(card);
+  });
+}
+
+function renderReview(payload) {
+  const firstFinding = payload.findings[0];
+  const status = firstFinding ? firstFinding.status : "human_review_required";
+  const statusBadge = document.querySelector("#result-status");
+  statusBadge.textContent = status.replaceAll("_", " ").toUpperCase();
+  statusBadge.className = `status-badge status-${status}`;
+  document.querySelector("#result-request").textContent = payload.request.requirement_text;
+  document.querySelector("#explanation").textContent = payload.explanation;
+  document.querySelector("#raw-response").textContent = JSON.stringify(payload, null, 2);
+  renderObligations(payload.obligations);
+  renderFindings(payload.findings);
+  renderPassages(payload.authority_passages);
+  results.hidden = false;
+  results.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+loadSourcesButton.addEventListener("click", async () => {
+  if (!apiKeyInput.value.trim()) {
+    showMessage("Enter the local API key first.", "error");
+    return;
+  }
+  loadSourcesButton.disabled = true;
+  showMessage("Loading allow-listed documents...", "loading");
+  try {
+    renderSources(await requestJson("/sources"));
+  } catch (error) {
+    showMessage(error.message, "error");
+  } finally {
+    loadSourcesButton.disabled = false;
+  }
+});
+
+reviewForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  reviewButton.disabled = true;
+  showMessage("Retrieving evidence and running the local review...", "loading");
+  try {
+    const payload = await requestJson("/review", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        document_id: sourceSelect.value,
+        requirement_text: document.querySelector("#requirement").value.trim(),
+        jurisdiction: "SG",
+        as_of: document.querySelector("#as-of").value,
+      }),
+    });
+    renderReview(payload);
+    showMessage("Review complete. Inspect the evidence before making a decision.", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  } finally {
+    reviewButton.disabled = false;
+  }
+});

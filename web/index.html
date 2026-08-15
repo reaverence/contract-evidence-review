@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Evidence Review Demo</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">LOCAL READ-ONLY DEMO</p>
+        <h1>Evidence Review Gateway</h1>
+        <p class="subtitle">See how retrieved Singapore evidence supports a synthetic contract review.</p>
+      </div>
+      <span class="scope-badge">SG scope</span>
+    </header>
+
+    <main class="layout">
+      <section class="panel request-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">1 · REQUEST</p>
+            <h2>Review a demo document</h2>
+          </div>
+          <span class="read-only">Read-only</span>
+        </div>
+
+        <form id="review-form">
+          <label for="api-key">Local API key</label>
+          <div class="inline-control">
+            <input id="api-key" type="password" placeholder="demo-secret" autocomplete="off">
+            <button id="load-sources" class="secondary-button" type="button">Load documents</button>
+          </div>
+          <p class="field-help">The key stays in this browser tab and is sent only to this local server.</p>
+
+          <label for="source-id">Synthetic document</label>
+          <select id="source-id" disabled>
+            <option>Enter the API key and load documents</option>
+          </select>
+
+          <label for="as-of">Review date</label>
+          <input id="as-of" type="date" value="2026-08-15">
+
+          <label for="requirement">Requirement or question</label>
+          <textarea id="requirement" rows="5">reasonable security arrangements to protect personal data</textarea>
+
+          <button id="review-button" class="primary-button" type="submit" disabled>Run evidence review</button>
+          <p id="request-message" class="message" role="status"></p>
+        </form>
+      </section>
+
+      <section id="results" class="results-column" hidden aria-live="polite">
+        <div class="panel result-summary">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">2 · RESULT</p>
+              <h2 id="result-title">Review result</h2>
+            </div>
+            <span id="result-status" class="status-badge">Waiting</span>
+          </div>
+          <p id="result-request" class="result-request"></p>
+          <div id="limitations" class="notice">
+            <strong>Human review required.</strong> This result is evidence-grounded project output, not legal advice.
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="section-heading compact-heading">
+            <div>
+              <p class="eyebrow">OBLIGATIONS</p>
+              <h2>What the document says</h2>
+            </div>
+          </div>
+          <div id="obligations" class="stack"></div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading compact-heading">
+            <div>
+              <p class="eyebrow">FINDINGS</p>
+              <h2>Evidence comparison</h2>
+            </div>
+          </div>
+          <div id="findings" class="stack"></div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading compact-heading">
+            <div>
+              <p class="eyebrow">CITATIONS</p>
+              <h2>Retrieved authority passages</h2>
+            </div>
+          </div>
+          <div id="passages" class="stack"></div>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">EXPLANATION</p>
+          <p id="explanation" class="explanation"></p>
+          <details>
+            <summary>Show structured response</summary>
+            <pre id="raw-response"></pre>
+          </details>
+        </section>
+      </section>
+    </main>
+
+    <footer>
+      Local portfolio prototype · Synthetic documents and reviewed public source · Not legal advice
+    </footer>
+    <script src="app.js" defer></script>
+  </body>
+</html>

@@ -70,6 +70,13 @@ def test_http_api_protects_routes_and_uses_shared_service() -> None:
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
 
+    home = client.get("/", follow_redirects=False)
+    assert home.status_code == 307
+    assert home.headers["location"] == "/ui/"
+    ui = client.get("/ui/")
+    assert ui.status_code == 200
+    assert "Evidence Review Gateway" in ui.text
+
     request = {
         "document_id": "contract-http",
         "requirement_text": "report security incidents",
@@ -86,6 +93,14 @@ def test_http_api_protects_routes_and_uses_shared_service() -> None:
     assert source.status_code == 200
     assert source.json()["source"]["source_id"] == "authority-http"
     assert source.json()["passages"][0]["locator"] == "4"
+
+    source_list = client.get("/sources", headers={"X-API-Key": "demo-secret"})
+    assert source_list.status_code == 200
+    assert {item["source_id"] for item in source_list.json()} == {
+        "authority-http",
+        "contract-http",
+    }
+    assert client.get("/sources").status_code == 401
 
     missing = client.get("/sources/not-allow-listed", headers={"X-API-Key": "demo-secret"})
     assert missing.status_code == 404

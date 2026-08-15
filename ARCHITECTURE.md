@@ -2,7 +2,7 @@
 
 ## Document status
 
-- Status: architecture draft before implementation
+- Status: implemented bounded local demo; this document remains the architecture map
 - Decision date: 2026-08-14
 - Project type: portfolio project for AI Engineer / AI Solutions Engineer roles
 - Domain: legal operations and compliance
@@ -103,6 +103,7 @@ simple.
 | Review and checks | `src/legal_gateway/review.py` | document and evidence | validated draft or refusal | dropped conditions/invented fields |
 | Application service | `src/legal_gateway/service.py` | validated request | final result | orchestration error |
 | HTTP API | `src/legal_gateway/api.py` | HTTP request | JSON response | auth, timeout, rate, serialization |
+| Browser client | `web/index.html`, `web/app.js`, `web/styles.css` | local user input | readable review view | rendering or API error |
 | MCP transport | `src/legal_gateway/mcp_server.py` | MCP call | structured tool result | protocol/auth error |
 | CLI tools | `tools/*.py` | command arguments | artifacts and exit code | resumability/operator error |
 | Code map | `tools/code_map.py` | Python source tree | static Markdown inventory | incomplete or stale explanation |
@@ -494,5 +495,6 @@ content rather than empty ceremony.
 - provider, latency, and cost baseline;
 - deployment platform after local evaluation passes.
 
-The next artifact is a reviewed design note that resolves the first two items and turns this
-architecture into a small implementation plan.
+The initial architecture has been turned into a bounded local implementation. The current browser
+client is a presentation layer over the shared HTTP service; it does not change the evidence or
+legal-decision boundaries above.
