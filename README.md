@@ -1,4 +1,4 @@
-# Legal Evidence Obligations Gateway
+# Contract Evidence Review
 
 A bounded portfolio prototype for comparing a synthetic contract against versioned, jurisdiction-
 scoped evidence. It demonstrates provenance, exact and semantic retrieval, deterministic evidence
@@ -24,6 +24,9 @@ Singapore-scoped and contains synthetic fixtures plus one approved public guidan
 - The local browser demo shows obligations, findings, citations, provenance, retrieval audit,
   explanations, and the human-review boundary through the existing HTTP service.
 - Chroma is accepted only for the local demo. It must not be exposed as a public Chroma service.
+
+Historical development-loop records are kept in [docs/loops/](docs/loops/); they are not needed
+to run the demo.
 
 ## Setup
 
