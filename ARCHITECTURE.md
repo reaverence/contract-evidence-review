@@ -421,8 +421,8 @@ content rather than empty ceremony.
 | `DATA_SOURCES.md` | URLs, versions, hashes, usage, scope | first ingestion |
 | `SECURITY.md` | threat model and controls | hosted demo |
 | `EVALUATION.md` | cases, metrics, baselines, gaps | quality claims |
-| `DEMO_RUNBOOK.md` | reproducible local/hosted demo | recruiter demo |
-| `OPERATIONS.md` | deployment, health, rollback, cost, shutdown | hosted service |
+| `DEMO_RUNBOOK.md` | reproducible local demo and troubleshooting | recruiter demo |
+| `OPERATIONS.md` | local health, rollback, data, and promotion gates | before any hosting |
 
 ## 13. Build phases and gates
 
