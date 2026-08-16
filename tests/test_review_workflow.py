@@ -256,3 +256,24 @@ def test_comparison_does_not_support_from_generic_terms_only() -> None:
 
     assert finding.status is FindingStatus.INCOMPLETE
     assert finding.authority_passage_ids == []
+
+
+def test_comparison_requires_all_object_terms_and_an_action_specific_term() -> None:
+    obligation = Obligation(
+        obligation_id="obligation-report-incidents",
+        subject="vendor",
+        action="report",
+        object="security incidents",
+        source_passage_ids=["contract-1-p1"],
+    )
+    authority = _passage(
+        "authority-security-p1",
+        "authority-security",
+        "1",
+        "The organisation must protect personal data using reasonable security arrangements.",
+    )
+
+    finding = _compare_obligation(obligation, [authority])
+
+    assert finding.status is FindingStatus.INCOMPLETE
+    assert finding.authority_passage_ids == []

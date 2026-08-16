@@ -462,3 +462,24 @@ The server accepts no file path and does not persist, log, embed, or expose the 
 authority. The browser and Pydantic model enforce a 100 KB limit, while the service also validates
 UTF-8 size, filename suffix, path characters, and null bytes. PDF/DOCX extraction, accounts,
 multi-document history, and public deployment remain separate decisions.
+
+## 2026-08-16 - Tighten evidence matching and make citations inspectable
+
+### Decision
+
+Require an authority passage to contain all normalized object terms plus at least one
+action-specific term before accepting it as evidence. In the browser, display accepted passages as
+numbered citations with a short preview and collapsible full text; display retrieval candidates as
+candidate metadata with an explicit distinction between retrieved-only and accepted evidence.
+
+### Why
+
+The first upload review showed the same broad semantic candidates being cited for multiple different
+obligations. Raw passage IDs and full PDF-page chunks also made the citation section difficult to
+inspect. A visual cleanup alone would hide an evidence-selection problem, so the deterministic gate
+and the presentation were corrected together.
+
+### Boundary
+
+This remains a conservative lexical guardrail, not legal reasoning or a relevance guarantee. A
+semantic candidate is still only a candidate; the numbered citation is the accepted stored passage.

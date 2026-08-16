@@ -31,6 +31,8 @@ obligation extraction, comparison, or legal reasoning in JavaScript. It keeps th
 browser memory, sends it in `X-API-Key`, and renders source text with text-safe DOM operations.
 The review response separates accepted authority passages, accepted-source provenance, and
 retrieval-only candidate metadata. Rejected candidate text is not included in the review response.
+The browser renders accepted passages as numbered citations with source/locator metadata and
+collapsible full text; candidate metadata remains separate from citation text.
 The evaluation response is built from a fresh in-memory synthetic corpus and a fake model; it does
 not call the configured provider or judge legal quality.
 

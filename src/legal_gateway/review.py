@@ -43,11 +43,20 @@ def _compare_obligation(obligation: Obligation, authority_passages: list[Passage
     """Compare obligation wording with retrieved evidence without making a legal conclusion."""
     action_terms = _normalise_words(obligation.action)
     object_terms = _normalise_words(obligation.object)
+    action_specific_terms = action_terms - object_terms
+    if not action_specific_terms or not object_terms:
+        return Finding(
+            obligation_id=obligation.obligation_id,
+            status=FindingStatus.INCOMPLETE,
+            reason=(
+                "The extracted obligation does not have enough distinct terms to compare safely."
+            ),
+        )
     matching_passages = [
         passage
         for passage in authority_passages
-        if action_terms & _normalise_words(passage.text)
-        and object_terms & _normalise_words(passage.text)
+        if object_terms <= _normalise_words(passage.text)
+        and action_specific_terms & _normalise_words(passage.text)
     ]
     if not matching_passages:
         return Finding(
@@ -61,7 +70,7 @@ def _compare_obligation(obligation: Obligation, authority_passages: list[Passage
         status=FindingStatus.SUPPORTED,
         authority_passage_ids=[passage.passage_id for passage in matching_passages],
         reason=(
-            "An in-scope candidate matched both action and object terms; "
+            "An in-scope candidate matched all object terms and an action-specific term; "
             "human review remains required."
         ),
     )

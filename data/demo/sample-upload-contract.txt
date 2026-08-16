@@ -1,0 +1,12 @@
+SYNTHETIC DEMO DOCUMENT — NOT A REAL AGREEMENT
+
+Synthetic Vendor Data Protection Addendum
+Version: Demo v1
+
+The vendor must protect personal data using reasonable security arrangements appropriate to the
+information it handles.
+
+The vendor must report security incidents to the customer without undue delay.
+
+This document exists only to demonstrate the local Evidence Review Gateway. It is not legal advice,
+does not represent a real party, and must not be used to make a legal decision.

@@ -85,6 +85,8 @@ def test_http_api_protects_routes_and_uses_shared_service() -> None:
     assert ui.status_code == 200
     assert "Evidence Review Gateway" in ui.text
     assert "Regression dashboard" in ui.text
+    assert "Each numbered citation" in ui.text
+    assert "retrieved passage chunks" in ui.text
 
     request = {
         "document_id": "contract-http",

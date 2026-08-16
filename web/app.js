@@ -55,6 +55,26 @@ function updateReviewButton() {
   reviewButton.disabled = !documentFileInput.files.length && sourceSelect.disabled;
 }
 
+function buildCitationNumbers(passages) {
+  return new Map(passages.map((passage, index) => [passage.passage_id, index + 1]));
+}
+
+function addCitationReferences(parent, label, passageIds, citationNumbers) {
+  const line = addText(parent, "p", "", "citation-id");
+  addText(line, "span", `${label}: `);
+  passageIds.forEach((passageId, index) => {
+    const citationNumber = citationNumbers.get(passageId);
+    const chip = addText(
+      line,
+      "span",
+      citationNumber ? `Citation [${citationNumber}]` : passageId,
+      "citation-chip",
+    );
+    chip.title = `Passage ID: ${passageId}`;
+    if (index < passageIds.length - 1) addText(line, "span", ", ");
+  });
+}
+
 function renderSources(sources) {
   const contracts = sources.filter((source) => source.source_kind === "synthetic_contract");
   clear(sourceSelect);
@@ -87,7 +107,13 @@ function renderObligations(obligations) {
     const card = document.createElement("article");
     card.className = "evidence-card";
     addText(card, "h3", `Obligation ${index + 1}`);
-    addText(card, "p", `${obligation.subject} must ${obligation.action} ${obligation.object}.`, "large-text");
+    const action = obligation.action.trim();
+    const object = obligation.object.trim();
+    const actionEndsWithObject = action.toLowerCase().endsWith(object.toLowerCase());
+    const statement = actionEndsWithObject
+      ? `${obligation.subject} must ${action}.`
+      : `${obligation.subject} must ${action} ${object}.`;
+    addText(card, "p", statement, "large-text");
     if (obligation.condition) addText(card, "p", `Condition: ${obligation.condition}`, "muted");
     if (obligation.deadline) addText(card, "p", `Deadline: ${obligation.deadline}`, "muted");
     addText(card, "p", `Contract passage: ${obligation.source_passage_ids.join(", ")}`, "citation-id");
@@ -95,7 +121,7 @@ function renderObligations(obligations) {
   });
 }
 
-function renderFindings(findings) {
+function renderFindings(findings, citationNumbers) {
   const container = document.querySelector("#findings");
   clear(container);
   findings.forEach((finding) => {
@@ -104,7 +130,7 @@ function renderFindings(findings) {
     addText(card, "h3", finding.status.replaceAll("_", " ").toUpperCase());
     addText(card, "p", finding.reason);
     if (finding.authority_passage_ids.length) {
-      addText(card, "p", `Authority passages: ${finding.authority_passage_ids.join(", ")}`, "citation-id");
+      addCitationReferences(card, "Authority citations", finding.authority_passage_ids, citationNumbers);
     } else {
       addText(card, "p", "No authority passage was cited.", "muted");
     }
@@ -112,19 +138,40 @@ function renderFindings(findings) {
   });
 }
 
-function renderPassages(passages) {
+function renderPassages(passages, findings, sources) {
   const container = document.querySelector("#passages");
   clear(container);
   if (!passages.length) {
     addText(container, "p", "No authority passage was accepted as evidence.", "empty-state");
     return;
   }
-  passages.forEach((passage) => {
+  const sourceById = new Map(sources.map((source) => [source.source_id, source]));
+  passages.forEach((passage, index) => {
     const card = document.createElement("article");
     card.className = "passage-card";
-    addText(card, "h3", passage.heading);
-    addText(card, "p", `${passage.source_id} · ${passage.locator}`, "citation-id");
-    addText(card, "p", passage.text, "passage-text");
+    addText(card, "h3", `Citation [${index + 1}] · ${passage.heading}`);
+    const source = sourceById.get(passage.source_id);
+    addText(
+      card,
+      "p",
+      source ? `${source.title} · ${source.version_label}` : passage.source_id,
+      "large-text",
+    );
+    addText(card, "p", `Locator: ${passage.locator} · Source ID: ${passage.source_id}`, "citation-id");
+    const usedBy = findings
+      .map((finding, findingIndex) =>
+        finding.authority_passage_ids.includes(passage.passage_id) ? findingIndex + 1 : null,
+      )
+      .filter((findingIndex) => findingIndex !== null);
+    if (usedBy.length) addText(card, "p", `Used for obligation(s): ${usedBy.join(", ")}`, "muted");
+    const preview = passage.text.length > 360 ? `${passage.text.slice(0, 360)}…` : passage.text;
+    addText(card, "p", preview, "passage-text");
+    if (passage.text.length > 360) {
+      const details = document.createElement("details");
+      addText(details, "summary", "Show full passage text");
+      addText(details, "p", passage.text, "passage-text");
+      card.appendChild(details);
+    }
     addText(card, "p", `Passage ID: ${passage.passage_id}`, "muted");
     container.appendChild(card);
   });
@@ -158,7 +205,7 @@ function renderSourceProvenance(sources) {
   });
 }
 
-function renderRetrievalAudit(candidates) {
+function renderRetrievalAudit(candidates, citationNumbers) {
   const container = document.querySelector("#retrieval-audit");
   clear(container);
   if (!candidates.length) {
@@ -169,7 +216,12 @@ function renderRetrievalAudit(candidates) {
     const accepted = candidate.accepted_as_evidence;
     const card = document.createElement("article");
     card.className = `audit-card ${accepted ? "audit-accepted" : "audit-rejected"}`;
-    addText(card, "h3", accepted ? "USED AS EVIDENCE" : "RETRIEVED ONLY");
+    const citationNumber = citationNumbers.get(candidate.passage_id);
+    addText(
+      card,
+      "h3",
+      accepted ? `Citation [${citationNumber}] · USED AS EVIDENCE` : "RETRIEVED ONLY",
+    );
     addText(card, "p", candidate.heading, "large-text");
     addText(card, "p", `${candidate.source_id} Â· ${candidate.locator}`, "citation-id");
     addText(card, "p", `Passage ID: ${candidate.passage_id}`, "muted");
@@ -220,6 +272,7 @@ function renderEvaluation(report) {
 
 function renderReview(payload) {
   const firstFinding = payload.findings[0];
+  const citationNumbers = buildCitationNumbers(payload.authority_passages || []);
   const status = firstFinding ? firstFinding.status : "human_review_required";
   const statusBadge = document.querySelector("#result-status");
   statusBadge.textContent = status.replaceAll("_", " ").toUpperCase();
@@ -228,10 +281,10 @@ function renderReview(payload) {
   document.querySelector("#explanation").textContent = payload.explanation;
   document.querySelector("#raw-response").textContent = JSON.stringify(payload, null, 2);
   renderObligations(payload.obligations);
-  renderFindings(payload.findings);
-  renderPassages(payload.authority_passages);
+  renderFindings(payload.findings, citationNumbers);
+  renderPassages(payload.authority_passages, payload.findings, payload.authority_sources || []);
   renderSourceProvenance(payload.authority_sources || []);
-  renderRetrievalAudit(payload.retrieval_candidates || []);
+  renderRetrievalAudit(payload.retrieval_candidates || [], citationNumbers);
   results.hidden = false;
   results.scrollIntoView({ behavior: "smooth", block: "start" });
 }
