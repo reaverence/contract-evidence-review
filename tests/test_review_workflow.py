@@ -14,7 +14,11 @@ from legal_gateway.models import (
     SourceKind,
     UploadedReviewRequest,
 )
-from legal_gateway.review import _compare_obligation
+from legal_gateway.review import (
+    _compare_obligation,
+    _obligation_matches_requirement,
+    _select_contract_passages,
+)
 from legal_gateway.search import search_passages
 from legal_gateway.service import ReviewService
 from legal_gateway.sources import SourceStore
@@ -256,6 +260,36 @@ def test_comparison_does_not_support_from_generic_terms_only() -> None:
 
     assert finding.status is FindingStatus.INCOMPLETE
     assert finding.authority_passage_ids == []
+
+
+def test_requirement_gate_rejects_unrelated_model_obligation() -> None:
+    obligation = Obligation(
+        obligation_id="obligation-process-data",
+        subject="vendor",
+        action="process",
+        object="personal data",
+        source_passage_ids=["contract-1-p1"],
+    )
+
+    assert not _obligation_matches_requirement(obligation, "lunar sample export permits")
+
+
+def test_contract_extraction_selection_is_bounded_and_keeps_source_order() -> None:
+    passages = [
+        _passage(f"contract-p{number}", "contract-1", str(number), text)
+        for number, text in enumerate(
+            [
+                "The parties sign this fictional agreement.",
+                "The vendor must protect personal data using reasonable safeguards.",
+                "The vendor must retain personal data for the service term.",
+            ],
+            start=1,
+        )
+    ]
+
+    selected = _select_contract_passages(passages, "protect personal data")
+
+    assert [passage.passage_id for passage in selected] == ["contract-p2", "contract-p3"]
 
 
 def test_comparison_requires_all_object_terms_and_an_action_specific_term() -> None:

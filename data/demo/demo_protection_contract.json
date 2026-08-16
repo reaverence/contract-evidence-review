@@ -6,7 +6,7 @@
     "jurisdiction": "SG",
     "source_url": null,
     "source_kind": "synthetic_contract",
-    "version_label": "v1",
+    "version_label": "v2.0",
     "effective_from": "2026-01-01",
     "effective_to": null,
     "retrieved_at": "2026-08-15T00:00:00+00:00",
@@ -16,9 +16,86 @@
     {
       "passage_id": "synthetic-demo-protection-contract-v1-p1",
       "source_id": "synthetic-demo-protection-contract-v1",
-      "heading": "Protection of personal data",
+      "heading": "Purpose and scope",
+      "locator": "1.1",
+      "text": "The Vendor may process Personal Data on behalf of the Customer only to provide, secure, maintain, and support the fictional analytics service described in the order form."
+    },
+    {
+      "passage_id": "synthetic-demo-protection-contract-v1-p2",
+      "source_id": "synthetic-demo-protection-contract-v1",
+      "heading": "Processing restrictions",
+      "locator": "1.2",
+      "text": "The Vendor must not sell Personal Data, use it for advertising, or use it to create a product for another customer. The Vendor must follow the Customer's documented instructions unless a different action is required by applicable law."
+    },
+    {
+      "passage_id": "synthetic-demo-protection-contract-v1-p3",
+      "source_id": "synthetic-demo-protection-contract-v1",
+      "heading": "Security safeguards",
       "locator": "3.1",
-      "text": "The vendor must protect personal data using reasonable security arrangements appropriate to the information it handles."
+      "text": "The Vendor must protect Personal Data using reasonable technical and organisational security arrangements appropriate to the information it handles and the risks presented by its processing."
+    },
+    {
+      "passage_id": "synthetic-demo-protection-contract-v1-p4",
+      "source_id": "synthetic-demo-protection-contract-v1",
+      "heading": "Access control",
+      "locator": "3.2",
+      "text": "The Vendor must restrict access to Personal Data to personnel who need that access to perform their assigned duties. The Vendor must use role-based access, maintain access records, and remove access when it is no longer required."
+    },
+    {
+      "passage_id": "synthetic-demo-protection-contract-v1-p5",
+      "source_id": "synthetic-demo-protection-contract-v1",
+      "heading": "Incident notification",
+      "locator": "4.1",
+      "text": "The Vendor must notify the Customer without undue delay and, in any event, within 24 hours after confirming a Security Incident involving the Customer's Personal Data."
+    },
+    {
+      "passage_id": "synthetic-demo-protection-contract-v1-p6",
+      "source_id": "synthetic-demo-protection-contract-v1",
+      "heading": "Incident response",
+      "locator": "4.2-4.3",
+      "text": "The notice must include, to the extent known, the date and time of discovery, the systems or data involved, the likely consequences, containment steps, and a contact for follow-up. The Vendor must investigate, contain, and remediate the Security Incident and reasonably cooperate with the Customer's investigation."
+    },
+    {
+      "passage_id": "synthetic-demo-protection-contract-v1-p7",
+      "source_id": "synthetic-demo-protection-contract-v1",
+      "heading": "Subprocessors",
+      "locator": "5.1-5.3",
+      "text": "The Vendor may appoint a Subprocessor only after reasonable due diligence and written data-protection and security obligations. The Vendor must maintain a current Subprocessor list, give the Customer at least 15 days' notice of a new Subprocessor, and remains responsible for its Subprocessors."
+    },
+    {
+      "passage_id": "synthetic-demo-protection-contract-v1-p8",
+      "source_id": "synthetic-demo-protection-contract-v1",
+      "heading": "Locations and transfers",
+      "locator": "7.1-7.2",
+      "text": "The Vendor must process Personal Data only in the locations listed in Schedule A unless the Customer gives prior written approval for a change. The Vendor must maintain a record of locations from which Personal Data can be accessed or stored."
+    },
+    {
+      "passage_id": "synthetic-demo-protection-contract-v1-p9",
+      "source_id": "synthetic-demo-protection-contract-v1",
+      "heading": "Retention and deletion",
+      "locator": "8.1-8.4",
+      "text": "The Vendor must retain Personal Data only for as long as needed to provide the Services or comply with an instruction or legal requirement. Within 30 days after the Services end, the Vendor must, at the Customer's choice, return or securely delete Personal Data from active systems."
+    },
+    {
+      "passage_id": "synthetic-demo-protection-contract-v1-p10",
+      "source_id": "synthetic-demo-protection-contract-v1",
+      "heading": "Records and audit",
+      "locator": "9.1-9.3",
+      "text": "The Vendor must keep records sufficient to demonstrate compliance, including records of access, Security Incidents, Subprocessors, and deletion requests. The Customer may request an information-security questionnaire, a current independent assurance report, or a reasonable remote audit no more than once in a 12-month period and after a Security Incident."
+    },
+    {
+      "passage_id": "synthetic-demo-protection-contract-v1-p11",
+      "source_id": "synthetic-demo-protection-contract-v1",
+      "heading": "Processing details",
+      "locator": "Schedule A",
+      "text": "The fictional processing covers account administration, service usage reporting, support, service security, and troubleshooting. Personal Data categories include name, business email address, account identifier, role, service usage records, support messages, and security log entries."
+    },
+    {
+      "passage_id": "synthetic-demo-protection-contract-v1-p12",
+      "source_id": "synthetic-demo-protection-contract-v1",
+      "heading": "Synthetic fixture notice",
+      "locator": "Document notice",
+      "text": "This entire document is synthetic educational content for the Evidence Review Gateway. It is not legal advice, not a substitute for professional review, and not a real contract."
     }
   ]
 }

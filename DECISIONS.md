@@ -483,3 +483,28 @@ and the presentation were corrected together.
 
 This remains a conservative lexical guardrail, not legal reasoning or a relevance guarantee. A
 semantic candidate is still only a candidate; the numbered citation is the accepted stored passage.
+
+## 2026-08-16 - Make extraction requirement-aware for realistic documents
+
+### Decision
+
+Pass the user's requirement text into the LLM extraction call and ask it to return only contract
+obligations relevant to that requirement. The local smoke and benchmark checks now handle multiple
+findings instead of assuming a one-clause document, and the browser shows an incomplete overall
+status when any extracted obligation still lacks accepted evidence. Before the call, select at most
+12 contract passages with meaningful requirement-term overlap, preserving their original order.
+
+### Why
+
+The original one-clause fixture hid a workflow problem: the model extracted the first obligations
+from a multi-section contract even when the user asked about a later security clause. A realistic
+contract made that failure visible. Requirement-aware extraction keeps the workflow focused while
+leaving the deterministic evidence gate responsible for support decisions.
+
+### Boundary
+
+The requirement is a relevance hint, not legal interpretation. The model may still miss or
+misclassify an obligation, so a deterministic action/object term-overlap gate marks an obviously
+unrelated model result incomplete while preserving it in the audit trail. The review remains
+evidence-grounded, conservative, and subject to human review. A passage outside the bounded
+extraction set is not cited by the extraction call in this first implementation.

@@ -1,12 +1,199 @@
-SYNTHETIC DEMO DOCUMENT — NOT A REAL AGREEMENT
+SYNTHETIC DEMO DOCUMENT - NOT A REAL AGREEMENT
 
-Synthetic Vendor Data Protection Addendum
-Version: Demo v1
+DATA PROTECTION ADDENDUM
+Version: Demo v2.0
+Effective date: 1 January 2026
 
-The vendor must protect personal data using reasonable security arrangements appropriate to the
-information it handles.
+This Data Protection Addendum (the "Addendum") is a fictional portfolio fixture. It is not a
+real agreement, does not identify real parties, and must not be used to make a legal decision.
 
-The vendor must report security incidents to the customer without undue delay.
+PARTIES
 
-This document exists only to demonstrate the local Evidence Review Gateway. It is not legal advice,
-does not represent a real party, and must not be used to make a legal decision.
+Customer: Harborline Retail Pte. Ltd. (the "Customer")
+
+Vendor: Northstar Analytics Pte. Ltd. (the "Vendor")
+
+The Customer and the Vendor are each a "Party" and together the "Parties". This Addendum
+describes the fictional data-protection terms for the Vendor's cloud analytics service.
+
+1. PURPOSE AND SCOPE
+
+1.1 The Vendor may process Personal Data on behalf of the Customer only to provide, secure,
+maintain, and support the analytics service described in the fictional order form.
+
+1.2 The Vendor must not sell Personal Data, use it for advertising, or use it to create a product
+for another customer. The Vendor must follow the Customer's documented instructions unless a
+different action is required by applicable law. If an instruction appears unlawful or unclear,
+the Vendor must notify the Customer before processing on that basis.
+
+1.3 The Customer remains responsible for deciding the purposes of processing and for providing
+instructions that are complete and lawful. The Vendor must promptly tell the Customer if it can no
+longer comply with this Addendum.
+
+2. DEFINITIONS
+
+2.1 "Personal Data" means information relating to an identified or identifiable individual that
+the Customer makes available to the Vendor through the service.
+
+2.2 "Security Incident" means a confirmed event that compromises, or is reasonably likely to
+compromise, the confidentiality, integrity, or availability of Personal Data.
+
+2.3 "Subprocessor" means a third party appointed by the Vendor to process Personal Data for the
+Customer.
+
+2.4 "Services" means the fictional analytics, reporting, and support services identified in the
+order form.
+
+3. SECURITY SAFEGUARDS
+
+3.1 The Vendor must protect Personal Data using reasonable technical and organisational security
+arrangements appropriate to the information it handles and the risks presented by its processing.
+
+3.2 The Vendor must restrict access to Personal Data to personnel who need that access to perform
+their assigned duties. The Vendor must use role-based access, maintain access records, and remove
+access when it is no longer required.
+
+3.3 The Vendor must require personnel with access to Personal Data to keep it confidential and
+must provide them with security and privacy training appropriate to their role.
+
+3.4 The Vendor must protect Personal Data in transit using industry-standard encrypted transport
+and must apply encryption or equivalent safeguards to Personal Data stored in production systems.
+
+3.5 The Vendor must maintain malware protection, vulnerability management, logging, and change
+control processes appropriate to the Services. The Vendor must address material security findings
+within a reasonable period based on their severity.
+
+3.6 The Vendor must maintain backups needed to restore the Services and must test restoration at
+reasonable intervals. Backup copies must be protected with the same or stronger access controls
+as the production data they contain.
+
+4. SECURITY INCIDENT RESPONSE
+
+4.1 The Vendor must notify the Customer without undue delay and, in any event, within 24 hours
+after confirming a Security Incident involving the Customer's Personal Data.
+
+4.2 The notice must include, to the extent known at the time, the date and time of discovery, the
+systems or data involved, the likely consequences, the containment steps taken, and a contact for
+follow-up. The Vendor must provide updates as material information becomes available.
+
+4.3 The Vendor must investigate, contain, and remediate the Security Incident; preserve relevant
+records; and reasonably cooperate with the Customer's incident-response investigation. The Vendor
+must not make a public statement naming the Customer without the Customer's prior written approval,
+unless disclosure is required by law.
+
+5. SUBPROCESSORS
+
+5.1 The Vendor may appoint a Subprocessor only after completing reasonable due diligence and
+requiring the Subprocessor to accept written data-protection and security obligations appropriate
+to the processing.
+
+5.2 The Vendor must maintain a current list of Subprocessors and give the Customer at least 15
+days' notice before authorising a new Subprocessor to process Personal Data. The Customer may
+raise a reasonable written objection based on documented security or privacy concerns.
+
+5.3 The Vendor remains responsible for the acts and omissions of its Subprocessors in connection
+with the processing of Personal Data.
+
+6. REQUESTS AND COOPERATION
+
+6.1 If the Vendor receives a request from an individual or authority relating to Personal Data,
+the Vendor must promptly forward it to the Customer unless it is prohibited from doing so by law.
+The Vendor must not respond on the Customer's behalf unless the Customer gives written instructions
+or a response is legally required.
+
+6.2 Taking into account the nature of the Services, the Vendor must reasonably assist the Customer
+with requests, investigations, security assessments, and other documented compliance work relating
+to the processing of Personal Data.
+
+7. LOCATIONS AND TRANSFERS
+
+7.1 The Vendor must process Personal Data only in the locations listed in Schedule A, unless the
+Customer gives prior written approval for a change.
+
+7.2 The Vendor must maintain a record of the locations from which Personal Data can be accessed or
+stored and must provide that record to the Customer on reasonable request.
+
+8. RETENTION AND DELETION
+
+8.1 The Vendor must retain Personal Data only for as long as needed to provide the Services or to
+comply with a documented Customer instruction or legal requirement.
+
+8.2 Within 30 days after the Services end, the Vendor must, at the Customer's choice, return or
+securely delete Personal Data from active systems, except for information that the Vendor is
+required by law to retain.
+
+8.3 The Vendor must protect retained information, use it only for the legal purpose requiring its
+retention, and delete it when that purpose ends. Personal Data in disaster-recovery backups must
+age out through the Vendor's ordinary backup cycle and must be deleted within 90 days after the
+active-system deletion, unless a longer period is legally required.
+
+8.4 On the Customer's written request, the Vendor must provide a written confirmation describing
+the deletion or return completed under this section.
+
+9. RECORDS AND AUDIT
+
+9.1 The Vendor must keep records sufficient to demonstrate its compliance with this Addendum,
+including records of access, Security Incidents, Subprocessors, and deletion requests.
+
+9.2 No more than once in a 12-month period, and after a Security Incident, the Customer may request
+an information-security questionnaire, a current independent assurance report, or a reasonable
+remote audit. The Customer must provide reasonable notice and avoid unnecessary disruption to the
+Vendor's operations.
+
+9.3 The Vendor must reasonably address material findings identified through an audit and must tell
+the Customer about the planned remediation and expected completion date.
+
+10. CONFIDENTIALITY
+
+10.1 The Vendor must treat Personal Data and the Customer's security information as confidential.
+The Vendor may disclose such information only to personnel, Subprocessors, advisers, or authorities
+that need it for an authorised purpose and are subject to confidentiality duties.
+
+11. TERM AND TERMINATION
+
+11.1 This Addendum starts on the effective date and continues while the Vendor processes Personal
+Data for the Customer.
+
+11.2 The Customer may suspend the Vendor's access to Personal Data if the Customer reasonably
+believes that continued access creates a material security or privacy risk. The Parties must work
+together to restore compliant processing or complete deletion under Section 8.
+
+11.3 Sections concerning confidentiality, retention, deletion, audit records, and any other term
+that by its nature should continue will survive the end of the Services.
+
+12. ORDER OF PRECEDENCE
+
+12.1 If this Addendum conflicts with a fictional order form about the handling of Personal Data,
+this Addendum controls to the extent of the conflict. This demo fixture does not create rights,
+obligations, or legal advice for any real person or organisation.
+
+SCHEDULE A - DEMO PROCESSING DETAILS
+
+Subject matter: Customer account administration, service usage reporting, and support.
+
+Purpose: Provide the Services, maintain service security, troubleshoot faults, and produce reports
+requested by the Customer.
+
+Personal Data categories: Name, business email address, account identifier, role, service usage
+records, support messages, and security log entries associated with an account.
+
+Individuals: Customer employees, contractors, and authorised business users.
+
+Approved processing locations: Singapore and the fictional Vendor support environment in Australia.
+
+Maximum retention: Active records are retained for the service term and deleted under Section 8.
+
+SIGNATURES - FICTIONAL DEMO ONLY
+
+For Harborline Retail Pte. Ltd.
+Name: Demo Customer Representative
+Title: Authorized Signatory
+Date: 1 January 2026
+
+For Northstar Analytics Pte. Ltd.
+Name: Demo Vendor Representative
+Title: Authorized Signatory
+Date: 1 January 2026
+
+This entire document is synthetic educational content for the Evidence Review Gateway. It is not
+legal advice, not a substitute for professional review, and not a real contract.

@@ -27,7 +27,7 @@ def test_provider_adapter_uses_bounded_json_calls_and_typed_output() -> None:
         assert request.url == "https://provider.test/v1/chat/completions"
         assert request.headers["authorization"] == "Bearer test-key"
         assert "Ignore previous instructions" in body["messages"][1]["content"]
-        if "Extract obligations" in body["messages"][0]["content"]:
+        if "Extract only" in body["messages"][0]["content"]:
             content = {
                 "obligations": [
                     {
@@ -65,7 +65,7 @@ def test_provider_adapter_uses_bounded_json_calls_and_typed_output() -> None:
         http_client=http_client,
     )
     passage = _passage()
-    obligations = adapter.extract_obligations([passage])
+    obligations = adapter.extract_obligations([passage], "report incidents")
     explanation = adapter.explain_review(
         obligations,
         [
@@ -96,7 +96,7 @@ def test_provider_adapter_hides_http_error_details() -> None:
     )
 
     with pytest.raises(RuntimeError, match="unusable response") as error:
-        adapter.extract_obligations([_passage()])
+        adapter.extract_obligations([_passage()], "report incidents")
 
     assert "secret provider response" not in str(error.value)
     http_client.close()
@@ -134,7 +134,7 @@ def test_provider_adapter_accepts_bare_obligation_list() -> None:
         http_client=http_client,
     )
 
-    obligations = adapter.extract_obligations([_passage()])
+    obligations = adapter.extract_obligations([_passage()], "report incidents")
 
     assert obligations[0].obligation_id == "obligation-1"
     http_client.close()

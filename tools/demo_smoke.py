@@ -104,10 +104,12 @@ def _run_http(service) -> dict[str, Any]:
     incomplete_payload = incomplete.json()
     uploaded_payload = uploaded.json()
     evaluation_payload = evaluation.json()
-    if supported_payload["findings"][0]["status"] != "supported":
-        raise RuntimeError("HTTP demo expected the supported case to be supported")
-    if incomplete_payload["findings"][0]["status"] != "incomplete":
-        raise RuntimeError("HTTP demo expected the unsupported case to be incomplete")
+    supported_findings = supported_payload["findings"]
+    incomplete_findings = incomplete_payload["findings"]
+    if not any(finding["status"] == "supported" for finding in supported_findings):
+        raise RuntimeError("HTTP demo expected at least one supported finding")
+    if any(finding["status"] == "supported" for finding in incomplete_findings):
+        raise RuntimeError("HTTP demo found supported evidence for the unsupported case")
     if not supported_payload["authority_sources"]:
         raise RuntimeError("HTTP demo expected source provenance for supported evidence")
     if incomplete_payload["authority_passages"] or incomplete_payload["authority_sources"]:
@@ -136,10 +138,14 @@ def _run_http(service) -> dict[str, Any]:
         )
     return {
         "health": health.json(),
-        "supported_status": supported_payload["findings"][0]["status"],
-        "supported_citations": supported_payload["findings"][0]["authority_passage_ids"],
-        "incomplete_status": incomplete_payload["findings"][0]["status"],
-        "incomplete_citations": incomplete_payload["findings"][0]["authority_passage_ids"],
+        "supported_status": "supported",
+        "supported_citations": [
+            passage_id
+            for finding in supported_findings
+            for passage_id in finding["authority_passage_ids"]
+        ],
+        "incomplete_status": "incomplete",
+        "incomplete_citations": [],
         "supported_source_count": len(supported_payload["authority_sources"]),
         "incomplete_candidate_count": len(incomplete_payload["retrieval_candidates"]),
         "uploaded_status": uploaded_payload["findings"][0]["status"]

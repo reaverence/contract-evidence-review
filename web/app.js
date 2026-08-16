@@ -271,9 +271,14 @@ function renderEvaluation(report) {
 }
 
 function renderReview(payload) {
-  const firstFinding = payload.findings[0];
   const citationNumbers = buildCitationNumbers(payload.authority_passages || []);
-  const status = firstFinding ? firstFinding.status : "human_review_required";
+  const status = payload.findings.length && payload.findings.every(
+    (finding) => finding.status === "supported",
+  )
+    ? "supported"
+    : payload.findings.length
+      ? "incomplete"
+      : "human_review_required";
   const statusBadge = document.querySelector("#result-status");
   statusBadge.textContent = status.replaceAll("_", " ").toUpperCase();
   statusBadge.className = `status-badge status-${status}`;

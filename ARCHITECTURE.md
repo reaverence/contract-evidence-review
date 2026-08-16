@@ -43,7 +43,8 @@ The MVP has one workflow:
 1. The user selects a synthetic contract or policy and a narrow requirement.
 2. The system validates the document ID and selected jurisdiction/date.
 3. It retrieves relevant passages from the curated source set.
-4. It extracts candidate obligations from the synthetic document.
+4. It selects a bounded set of contract passages relevant to the selected requirement, then
+   extracts only candidate obligations from that set.
 5. It compares document evidence with requirement evidence.
 6. It returns a structured review containing:
    - observed obligation;
@@ -202,9 +203,11 @@ clear place for semantic recall if evaluation proves it is needed.
 
 The first implementation uses two named model calls, coordinated by `review.py`:
 
-1. **Extraction call:** read the allow-listed contract passages and return candidate obligations
-   with contract passage IDs. The model does not decide whether the obligation is legally
-   supported.
+1. **Extraction call:** read the allow-listed contract passages plus the selected requirement and
+   return only relevant candidate obligations with contract passage IDs. The model does not decide
+   whether the obligation is legally supported. If no obligation is relevant, it returns an empty
+   list. A small deterministic term-overlap gate marks a model obligation incomplete when it has
+   no meaningful action/object term in common with the selected requirement.
 2. **Explanation call:** receive the validated obligations, deterministic findings, and only the
    authority passages accepted as evidence, then draft a concise explanation and human-review
    questions using only that evidence. If no passage is accepted, skip this call and return a

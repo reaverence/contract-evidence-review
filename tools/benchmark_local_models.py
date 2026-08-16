@@ -63,11 +63,15 @@ def _review_summary(
         for obligation in obligations
         for passage_id in obligation.source_passage_ids
     }
-    status = result.findings[0].status.value if result.findings else None
+    has_supported_finding = any(
+        finding.status.value == "supported" for finding in result.findings
+    )
+    status = "supported" if has_supported_finding else "incomplete"
     return {
         "status": status,
         "expected_status": expected_status,
         "status_matches": status == expected_status,
+        "first_finding_status": result.findings[0].status.value if result.findings else None,
         "obligation_count": len(obligations),
         "obligations_have_contract_citations": bool(obligations)
         and bool(contract_ids)

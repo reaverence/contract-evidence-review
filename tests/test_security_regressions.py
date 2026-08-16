@@ -55,7 +55,11 @@ def _passage(passage_id: str, source_id: str, text: str) -> Passage:
 class CitationLeakingModel:
     """Model double that tries to cite a passage outside the contract."""
 
-    def extract_obligations(self, contract_passages: list[Passage]) -> list[Obligation]:
+    def extract_obligations(
+        self,
+        contract_passages: list[Passage],
+        requirement_text: str,
+    ) -> list[Obligation]:
         return [
             Obligation(
                 obligation_id="leaked-citation",

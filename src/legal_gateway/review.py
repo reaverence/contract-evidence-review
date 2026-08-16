@@ -28,6 +28,7 @@ GENERIC_OBLIGATION_TERMS = {
     "the",
     "vendor",
 }
+MAX_CONTRACT_EXTRACTION_PASSAGES = 12
 
 
 def _normalise_words(value: str) -> set[str]:
@@ -39,8 +40,57 @@ def _normalise_words(value: str) -> set[str]:
     }
 
 
-def _compare_obligation(obligation: Obligation, authority_passages: list[Passage]) -> Finding:
+def _obligation_matches_requirement(obligation: Obligation, requirement_text: str) -> bool:
+    """Keep only model obligations sharing a meaningful term with the requested requirement."""
+    requirement_terms = _normalise_words(requirement_text)
+    obligation_terms = _normalise_words(f"{obligation.action} {obligation.object}")
+    return bool(requirement_terms & obligation_terms)
+
+
+def _select_contract_passages(
+    contract_passages: list[Passage],
+    requirement_text: str,
+) -> list[Passage]:
+    """Bound the extraction prompt to contract passages relevant to the requirement."""
+    requirement_terms = _normalise_words(requirement_text)
+    scored = [
+        (
+            len(requirement_terms & _normalise_words(passage.text)),
+            passage_number,
+            passage,
+        )
+        for passage_number, passage in enumerate(contract_passages)
+    ]
+    relevant = [item for item in scored if item[0] > 0]
+    if not relevant:
+        return contract_passages[:1]
+    relevant.sort(key=lambda item: (-item[0], item[1]))
+    selected_numbers = {item[1] for item in relevant[:MAX_CONTRACT_EXTRACTION_PASSAGES]}
+    return [
+        passage
+        for passage_number, passage in enumerate(contract_passages)
+        if passage_number in selected_numbers
+    ]
+
+
+def _compare_obligation(
+    obligation: Obligation,
+    authority_passages: list[Passage],
+    requirement_text: str | None = None,
+) -> Finding:
     """Compare obligation wording with retrieved evidence without making a legal conclusion."""
+    if requirement_text is not None and not _obligation_matches_requirement(
+        obligation,
+        requirement_text,
+    ):
+        return Finding(
+            obligation_id=obligation.obligation_id,
+            status=FindingStatus.INCOMPLETE,
+            reason=(
+                "The extracted obligation has no meaningful action or object term in common "
+                "with the requested requirement."
+            ),
+        )
     action_terms = _normalise_words(obligation.action)
     object_terms = _normalise_words(obligation.object)
     action_specific_terms = action_terms - object_terms
@@ -180,7 +230,11 @@ def review_document(
             as_of=request.as_of,
             source_kinds=source_kinds,
         )
-    obligations = model.extract_obligations(contract_passages)
+    extraction_passages = _select_contract_passages(
+        contract_passages,
+        request.requirement_text,
+    )
+    obligations = model.extract_obligations(extraction_passages, request.requirement_text)
     contract_ids = {passage.passage_id for passage in contract_passages}
     if any(
         passage_id not in contract_ids
@@ -189,7 +243,10 @@ def review_document(
     ):
         raise ValueError("extraction returned a citation outside the contract")
 
-    findings = [_compare_obligation(obligation, authority_candidates) for obligation in obligations]
+    findings = [
+        _compare_obligation(obligation, authority_candidates, request.requirement_text)
+        for obligation in obligations
+    ]
     evidence_passages = _evidence_passages(findings, authority_candidates)
     candidate_audits = _candidate_audits(findings, authority_candidates)
     if evidence_passages:
