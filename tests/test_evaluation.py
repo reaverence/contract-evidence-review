@@ -6,8 +6,8 @@ from legal_gateway.evaluation import build_evaluation_report
 def test_evaluation_report_covers_categories_and_review_audit_fields() -> None:
     report = build_evaluation_report(Path("data/evaluation/cases.json"))
 
-    assert report.cases == 20
-    assert report.passed == 20
+    assert report.cases == 30
+    assert report.passed == 30
     assert report.failed == 0
     assert report.pass_rate == 1.0
     assert report.all_passed is True

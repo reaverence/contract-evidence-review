@@ -74,7 +74,7 @@ def test_http_api_protects_routes_and_uses_shared_service() -> None:
     assert evaluation_unauthorized.status_code == 401
     evaluation = client.get("/evaluation", headers={"X-API-Key": "demo-secret"})
     assert evaluation.status_code == 200
-    assert evaluation.json()["cases"] == 20
+    assert evaluation.json()["cases"] == 30
     assert evaluation.json()["all_passed"] is True
     assert evaluation.json()["pass_rate"] == 1.0
 

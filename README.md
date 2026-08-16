@@ -9,7 +9,7 @@ Singapore-scoped and contains synthetic fixtures plus one approved public guidan
 
 ## Current status
 
-- Stages 1–13 complete and checkpointed locally.
+- Stages 1–14 complete and checkpointed locally.
 - Stage 10 evidence handoff guard is complete: semantic/FTS candidates are not shown or sent to
   the explanation model until deterministic checks accept them as evidence.
 - Stage 11 evidence audit panel is complete: the browser separates accepted evidence, source
@@ -18,6 +18,8 @@ Singapore-scoped and contains synthetic fixtures plus one approved public guidan
   deterministic 20-case synthetic regression report.
 - Stage 13 controlled document input is complete: the browser accepts bounded `.txt`/`.md` text,
   reviews it through the same service path, and discards it after the response.
+- Stage 14 evaluation expansion is complete: the deterministic synthetic seed set now covers 30
+  cases across support, gaps, scope, source safety, and input boundaries.
 - The local browser demo shows obligations, findings, citations, provenance, retrieval audit,
   explanations, and the human-review boundary through the existing HTTP service.
 - Chroma is accepted only for the local demo. It must not be exposed as a public Chroma service.

@@ -182,10 +182,16 @@ def _run_case(service: ReviewService, case: dict[str, Any]) -> EvaluationCaseRes
     }
     try:
         if case["operation"] == "search":
+            source_kinds = case.get("source_kinds")
             request = AuthoritySearchRequest(
                 query=case["query"],
                 jurisdiction=case["jurisdiction"],
                 as_of=date.fromisoformat(case["as_of"]),
+                source_kinds=(
+                    [SourceKind(source_kind) for source_kind in source_kinds]
+                    if source_kinds is not None
+                    else None
+                ),
             )
             passages = service.search_authorities(request)
             actual_ids = [passage.passage_id for passage in passages]

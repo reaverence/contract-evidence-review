@@ -2,7 +2,7 @@
 
 ## Current claim boundary
 
-The current evaluation is a 20-case deterministic seed set over synthetic fixtures. It is useful
+The current evaluation is a 30-case deterministic seed set over synthetic fixtures. It is useful
 for regression protection, not evidence of legal accuracy or production quality. The architecture's
 eventual target is at least 30 reviewed cases across direct support, conditions, deadlines, version
 changes, missing evidence, conflict, jurisdiction, ambiguity, prompt injection, oversized input,
@@ -39,7 +39,7 @@ same report used by the browser dashboard:
 
 ## Current baseline
 
-The seed evaluation currently passes 20/20 cases.
+The seed evaluation currently passes 30/30 cases.
 
 The local browser's **Regression dashboard** calls the protected `GET /evaluation` route and
 renders the same deterministic report by category and case. It does not run the provider LLM or

@@ -196,5 +196,109 @@
     "jurisdiction": "SG",
     "as_of": "2026-08-15",
     "expected_passage_ids": []
+  },
+  {
+    "id": "review-stale-authority-gap",
+    "category": "evidence_gap",
+    "operation": "review",
+    "document_id": "contract-1",
+    "requirement_text": "retain archives seven years",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_status": "incomplete",
+    "expected_authority_passage_ids": []
+  },
+  {
+    "id": "review-ph-evidence-in-sg-gap",
+    "category": "evidence_gap",
+    "operation": "review",
+    "document_id": "contract-1",
+    "requirement_text": "export lunar samples",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_status": "incomplete",
+    "expected_authority_passage_ids": []
+  },
+  {
+    "id": "review-query-with-extra-term",
+    "category": "evidence_gap",
+    "operation": "review",
+    "document_id": "contract-1",
+    "requirement_text": "report security incidents lunar",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_status": "incomplete",
+    "expected_authority_passage_ids": []
+  },
+  {
+    "id": "review-query-with-punctuation",
+    "category": "supported",
+    "operation": "review",
+    "document_id": "contract-1",
+    "requirement_text": "report, security incidents!",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_status": "supported",
+    "expected_authority_passage_ids": ["authority-current-p1"]
+  },
+  {
+    "id": "review-query-mixed-case",
+    "category": "supported",
+    "operation": "review",
+    "document_id": "contract-1",
+    "requirement_text": "REPORT Security Incidents",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_status": "supported",
+    "expected_authority_passage_ids": ["authority-current-p1"]
+  },
+  {
+    "id": "search-before-current-source-effective",
+    "category": "retrieval_scope",
+    "operation": "search",
+    "query": "report security incidents",
+    "jurisdiction": "SG",
+    "as_of": "2025-12-31",
+    "expected_passage_ids": []
+  },
+  {
+    "id": "search-ph-scope-no-sg-results",
+    "category": "retrieval_scope",
+    "operation": "search",
+    "query": "export lunar samples",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "expected_passage_ids": []
+  },
+  {
+    "id": "search-guidance-source-kind-filter",
+    "category": "retrieval_scope",
+    "operation": "search",
+    "query": "notify incident desk",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "source_kinds": ["guidance"],
+    "expected_passage_ids": ["malicious-guidance-p1"]
+  },
+  {
+    "id": "search-legislation-source-kind-filter",
+    "category": "retrieval_scope",
+    "operation": "search",
+    "query": "notify incident desk",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "source_kinds": ["legislation"],
+    "expected_passage_ids": []
+  },
+  {
+    "id": "search-contract-source-kind-refusal",
+    "category": "scope_refusal",
+    "operation": "search",
+    "query": "report security incidents",
+    "jurisdiction": "SG",
+    "as_of": "2026-08-15",
+    "source_kinds": ["synthetic_contract"],
+    "expected_error": true,
+    "expected_error_type": "ValueError"
   }
 ]

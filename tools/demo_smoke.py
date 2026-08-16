@@ -60,6 +60,20 @@ def _run_http(service) -> dict[str, Any]:
         json=_review_body("lunar sample export permits"),
         headers={"X-API-Key": "demo-secret"},
     )
+    uploaded = client.post(
+        "/review-upload",
+        json={
+            "document_name": "smoke-upload.md",
+            "document_text": (
+                "The vendor must protect personal data using reasonable security arrangements "
+                "appropriate to the information it handles."
+            ),
+            "requirement_text": "reasonable security arrangements to protect personal data",
+            "jurisdiction": "SG",
+            "as_of": DEMO_DATE,
+        },
+        headers={"X-API-Key": "demo-secret"},
+    )
     evaluation = client.get("/evaluation", headers={"X-API-Key": "demo-secret"})
     unauthorized = client.post(
         "/review",
@@ -77,15 +91,18 @@ def _run_http(service) -> dict[str, Any]:
         health.status_code != 200
         or supported.status_code != 200
         or incomplete.status_code != 200
+        or uploaded.status_code != 200
         or evaluation.status_code != 200
     ):
         raise RuntimeError(
             "HTTP demo failed: "
             f"health={health.status_code}, supported={supported.status_code}, "
-            f"incomplete={incomplete.status_code}, evaluation={evaluation.status_code}"
+            f"incomplete={incomplete.status_code}, uploaded={uploaded.status_code}, "
+            f"evaluation={evaluation.status_code}"
         )
     supported_payload = supported.json()
     incomplete_payload = incomplete.json()
+    uploaded_payload = uploaded.json()
     evaluation_payload = evaluation.json()
     if supported_payload["findings"][0]["status"] != "supported":
         raise RuntimeError("HTTP demo expected the supported case to be supported")
@@ -100,8 +117,18 @@ def _run_http(service) -> dict[str, Any]:
         for candidate in incomplete_payload["retrieval_candidates"]
     ):
         raise RuntimeError("HTTP demo accepted a retrieval candidate for the incomplete case")
-    if evaluation_payload["cases"] != 20 or not evaluation_payload["all_passed"]:
-        raise RuntimeError("HTTP demo evaluation report did not pass all 20 cases")
+    if uploaded_payload["request"]["document_name"] != "smoke-upload.md":
+        raise RuntimeError("HTTP demo upload did not preserve the document name")
+    if not uploaded_payload["request"]["document_id"].startswith("uploaded-"):
+        raise RuntimeError("HTTP demo upload did not receive a temporary document ID")
+    source_list = client.get("/sources", headers={"X-API-Key": "demo-secret"})
+    if source_list.status_code != 200 or any(
+        source["source_id"] == uploaded_payload["request"]["document_id"]
+        for source in source_list.json()
+    ):
+        raise RuntimeError("HTTP demo upload was persisted in the source registry")
+    if evaluation_payload["cases"] != 30 or not evaluation_payload["all_passed"]:
+        raise RuntimeError("HTTP demo evaluation report did not pass all 30 cases")
     if unauthorized.status_code != 401 or unknown_document.status_code != 400:
         raise RuntimeError(
             "HTTP demo refusal checks failed: "
@@ -115,6 +142,10 @@ def _run_http(service) -> dict[str, Any]:
         "incomplete_citations": incomplete_payload["findings"][0]["authority_passage_ids"],
         "supported_source_count": len(supported_payload["authority_sources"]),
         "incomplete_candidate_count": len(incomplete_payload["retrieval_candidates"]),
+        "uploaded_status": uploaded_payload["findings"][0]["status"]
+        if uploaded_payload["findings"]
+        else "no_obligations",
+        "uploaded_persisted": False,
         "evaluation_cases": evaluation_payload["cases"],
         "evaluation_passed": evaluation_payload["passed"],
         "unauthorized_status": unauthorized.status_code,
